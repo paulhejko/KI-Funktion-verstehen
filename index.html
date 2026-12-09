@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Werkstatt · Wie Chatbots und Bild-KIs lernen · Klasse 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1E2A44; --paper:#FBF7EE; --grid:#E3E9F2; --muted:#5A6478;
+  --blue:#2F5BEA; --blue-soft:#E4EBFF; --violet:#7A4FE0; --violet-soft:#EFE8FF;
+  --coral:#EF5B42; --coral-soft:#FFE6E0; --sun:#FFC83D; --sun-soft:#FFF4D1;
+  --mint:#1F9D6B; --mint-soft:#DDF4E8; --good:#1F9D6B; --bad:#D9412B;
+  --r:16px; --sh:4px 4px 0 var(--ink);
+  --acc:var(--blue); --acc-soft:var(--blue-soft);
+  --fd:'Fredoka','Trebuchet MS','Segoe UI',sans-serif;
+}
+.expert{--acc:var(--violet); --acc-soft:var(--violet-soft)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Nunito','Trebuchet MS','Segoe UI',Verdana,sans-serif;font-size:19px;line-height:1.5;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--fd);font-weight:600;line-height:1.15;margin:0}
+p{margin:0 0 12px}
+button{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 70px}
+[hidden]{display:none!important}
+.ei{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;font-style:normal}
+
+/* ---------- Buttons & Basics ---------- */
+.btn{font-family:var(--fd);font-weight:600;font-size:19px;padding:11px 20px;border:2.5px solid var(--ink);border-radius:14px;background:var(--sun);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s,background .15s;display:inline-flex;align-items:center;gap:8px;line-height:1.2}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--acc);color:#fff}
+.btn.ghost{background:#fff}
+.btn.small{font-size:16px;padding:7px 14px;border-radius:11px}
+.btn.big{font-size:22px;padding:13px 26px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.cn-item:focus-visible,.st-card:focus-visible,.card-item:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-weight:800;font-size:16px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh)}
+.muted{color:var(--muted);font-weight:700}
+.shake{animation:shake .4s}
+
+/* ---------- Kopfleiste ---------- */
+#topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:2.5px solid var(--ink)}
+#topbar .inner{max-width:1080px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;font-size:23px;cursor:pointer;background:none;border:0;padding:0}
+.logo .chip{width:42px;height:42px;border-radius:12px;background:var(--blue);color:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:17px;box-shadow:2px 2px 0 var(--ink)}
+.progress{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;color:var(--muted);font-weight:800}
+.bar{flex:1;max-width:300px;height:16px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#46C08B);transition:width .6s}
+.who{display:flex;align-items:center;gap:12px;font-weight:800}
+.star-count{background:var(--sun);border:2.5px solid var(--ink);border-radius:99px;padding:3px 14px;font-family:var(--fd);font-size:19px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.star-count.bump{animation:bump .6s}
+body.on-start .progress, body.on-start .who{visibility:hidden}
+
+/* ---------- Startseite ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:18px}
+.kicker{display:inline-block;font-weight:900;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:8px}
+.hero-title{font-size:74px;font-weight:700;letter-spacing:-.01em}
+.hero-title span{color:var(--blue);display:inline-block;transform:rotate(-2deg)}
+.hero-lead{font-size:21px;margin:14px 0 24px;max-width:34ch}
+.start-card{padding:24px;max-width:480px}
+.start-card h2{font-size:28px;margin-bottom:6px}
+.name-label{display:block;font-family:var(--fd);font-size:24px;font-weight:600;margin-bottom:10px}
+.name-in{width:100%;font:inherit;font-size:24px;font-weight:700;padding:12px 16px;border:2.5px solid var(--ink);border-radius:12px;margin-bottom:6px;color:var(--ink)}
+.name-in:focus{outline:4px solid var(--sun);outline-offset:2px}
+.name-err{color:var(--bad);font-weight:800;min-height:26px;font-size:16px;margin-bottom:6px}
+.start-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.ha{position:relative;height:410px}
+.ha-card{position:absolute;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:14px}
+.ha-pix{top:16px;left:18px;transform:rotate(-4deg)}
+.pm{display:grid;grid-template-columns:repeat(10,18px);gap:2px}
+.pm i{width:18px;height:18px;border-radius:3px;border:1px solid #E1E6EE}
+.ha-cap{display:block;font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--muted);margin-top:8px;text-align:center;font-weight:700}
+.ha-chat{right:0;bottom:56px;width:300px;transform:rotate(3deg);padding:10px}
+.ha-tag{position:absolute;font-family:var(--fd);font-weight:600;font-size:17px;background:var(--sun);border:2.5px solid var(--ink);border-radius:99px;padding:6px 14px;box-shadow:2px 2px 0 var(--ink)}
+.ha-t1{top:30px;right:6px;background:var(--mint-soft);transform:rotate(6deg)}
+.ha-t2{bottom:4px;left:36px;transform:rotate(-3deg)}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px}
+.how-step{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:18px 16px 14px;display:flex;flex-direction:column;gap:2px}
+.how-n{position:absolute;top:-15px;left:14px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:16px}
+.how-i{font-size:30px}
+.how-step b{font-family:var(--fd);font-size:20px;font-weight:600}
+.how-step small{font-size:16px;color:var(--muted);line-height:1.35;font-weight:700}
+.foot{margin-top:36px;display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- Sprechblasen ---------- */
+.bubble{border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;font-size:18px;line-height:1.45;max-width:100%;background:#fff}
+.bubble.you{background:var(--acc-soft);align-self:flex-end;border-bottom-right-radius:4px}
+.bubble.bot{align-self:flex-start;border-bottom-left-radius:4px}
+.bubble-who{font-size:13px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.blink{animation:blink 1s steps(1) infinite;color:var(--acc)}
+.hl{background:var(--sun);padding:0 4px;border-radius:4px}
+
+/* ---------- Übersicht ---------- */
+.map-hero h1{font-size:44px}
+.map-hero p{font-size:19px;max-width:62ch;margin:8px 0 0}
+.level{margin-top:30px;padding:24px 22px 22px;border:2.5px solid var(--ink);border-radius:22px;background:rgba(255,255,255,.78);position:relative}
+.level-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.level-head h2{font-size:30px}
+.level-sub{color:var(--muted);font-weight:800;font-size:16px}
+.level-pill{display:inline-block;font-family:var(--fd);font-weight:600;font-size:16px;color:#fff;background:var(--blue);border:2.5px solid var(--ink);border-radius:99px;padding:3px 14px}
+.level-pill.expert{background:var(--violet)}
+.station-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:20px 16px}
+.st-card{position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;padding:20px 16px 14px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);cursor:pointer;transition:transform .1s,box-shadow .1s;min-height:214px}
+.st-card:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.st-num{position:absolute;top:-15px;left:14px;width:33px;height:33px;border-radius:50%;background:var(--acc);color:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:16px}
+.st-emoji{font-size:40px;line-height:1.1;margin-top:2px}
+.st-title{font-family:var(--fd);font-weight:600;font-size:20px;line-height:1.15}
+.st-meta{font-size:14px;color:var(--muted);font-weight:800}
+.st-fmts{font-size:13.5px;color:var(--muted);line-height:1.3;font-weight:700}
+.st-status{margin-top:auto;padding-top:8px;font-weight:900;font-size:15px;color:var(--acc)}
+.st-card.done{background:var(--mint-soft)}
+.st-card.done .st-status{color:var(--good)}
+.st-card.locked{background:#F1F1EE;box-shadow:none;cursor:not-allowed;opacity:.65}
+.st-card.locked .st-status{color:var(--muted)}
+.st-card.next{outline:4px solid var(--sun);outline-offset:3px}
+.st-card.next .st-num{animation:bob 1.6s ease-in-out infinite}
+.lock-note{margin-top:18px;font-weight:800;color:var(--muted);text-align:center}
+.cert-cta{display:flex;align-items:center;gap:18px;padding:18px 22px;margin-top:30px;flex-wrap:wrap}
+.cert-cta .cert-medal{font-size:46px}
+.cert-cta h3{font-size:24px}
+.cert-cta p{margin:2px 0 0;color:var(--muted);font-weight:700}
+.cert-cta .btn{margin-left:auto}
+
+/* ---------- Station ---------- */
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.st-head{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.st-icon{width:72px;height:72px;flex:none;border-radius:18px;background:var(--acc-soft);border:2.5px solid var(--ink);display:grid;place-items:center;font-size:38px;box-shadow:3px 3px 0 var(--ink)}
+.st-kicker{font-weight:900;color:var(--acc);font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.st-head h1{font-size:38px}
+.stepper{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.step-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.step-pill.done{background:var(--mint-soft)}
+.step-pill.cur{background:var(--acc);color:#fff}
+.step-pill:disabled{opacity:.45;cursor:not-allowed}
+.step-line{width:18px;height:2.5px;background:var(--ink);border-radius:2px}
+.task-card{padding:28px 30px 26px}
+.fmt-tag{display:inline-flex;align-items:center;gap:4px;background:var(--acc-soft);border:2px solid var(--ink);border-radius:99px;padding:3px 13px;font-weight:900;font-size:15px;margin-bottom:12px}
+.prompt{font-size:27px;margin-bottom:8px}
+.prompt b{color:var(--acc)}
+.hint{font-size:16px;color:var(--muted);font-weight:700;margin:0 0 4px}
+.task-body{margin-top:18px}
+.st-nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.feedback{margin-top:22px}
+.feedback:empty{display:none}
+.fb{display:block;padding:12px 16px;border-radius:14px;border:2.5px solid var(--ink);font-weight:700;font-size:18px}
+.fb.good{background:var(--mint-soft)} .fb.bad{background:var(--coral-soft)} .fb.warn{background:var(--sun-soft)}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+
+/* ---------- Info ---------- */
+.info-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:start}
+.info-grid.single{grid-template-columns:1fr}
+.info-text p{font-size:20px;line-height:1.65;margin-bottom:14px}
+.info-text b{background:linear-gradient(transparent 58%,var(--sun) 58%);padding:0 2px}
+.info-visual{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:16px}
+.merke{position:relative;margin-top:24px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--sun-soft);padding:20px 18px 8px}
+.merke-tag{position:absolute;top:-15px;left:16px;background:var(--coral);color:#fff;border:2.5px solid var(--ink);border-radius:9px;padding:1px 12px;font-family:var(--fd);font-weight:600;font-size:16px}
+.merke p{font-weight:800;font-size:19px;margin:0 0 10px}
+.icon-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.icon-tile{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.icon-tile .ei{font-size:34px}
+.icon-tile small{font-weight:800;font-size:15px;line-height:1.2}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.flow-node{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:800;font-size:16px}
+.flow-node .ei{font-size:26px}
+.flow-arrow{text-align:center;font-weight:900;color:var(--acc);font-size:18px;line-height:1}
+.chat-demo{display:flex;flex-direction:column;gap:10px}
+.mini-bars{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.mb-title{font-weight:900;font-size:14px;color:var(--muted);margin-bottom:6px}
+.mb{display:grid;grid-template-columns:72px 1fr 58px;gap:8px;align-items:center;font-size:15px;font-weight:800;margin-bottom:4px}
+.mb i{display:block;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.mb i b{display:block;height:100%;background:var(--acc)}
+.mb em{font-style:normal;color:var(--muted);text-align:right}
+.pz{display:flex;align-items:center;justify-content:center;gap:10px}
+.pz-box{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pz-box small{font-weight:800;font-size:13px;line-height:1.2;max-width:120px}
+.pz-grid{display:grid;grid-template-columns:repeat(5,22px);gap:2px}
+.pz-grid i{width:22px;height:22px;border:1px solid #CBD5E1;border-radius:3px;font-style:normal;font-size:13px;font-weight:900;display:grid;place-items:center;background:#fff}
+.pz-arrow{font-size:28px;font-weight:900;color:var(--acc)}
+.tips{display:flex;flex-direction:column;gap:10px}
+.tip{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.tip .ei{font-size:30px}
+.tip b{display:block;font-family:var(--fd);font-weight:600;font-size:18px}
+.tip small{display:block;color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.3}
+.memo{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.memo li{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:18px}
+.tp-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tp figure{margin:0;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px;text-align:center}
+.tp figcaption{font-size:13px;font-weight:900}
+.tp > small{display:block;text-align:center;font-weight:800;color:var(--muted);font-size:14px;margin-top:8px}
+
+/* ---------- Ankreuzen ---------- */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:18px;font-weight:700;transition:background .15s}
+.opt:hover{background:var(--acc-soft)}
+.opt .box{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;background:#fff;font-weight:900;color:#fff}
+.opt.on .box{background:var(--acc)}
+.opt.on .box::after{content:'✓';font-size:19px}
+.opt-icon{font-size:30px}
+.opt.good{background:var(--mint-soft);border-color:var(--good)}
+.opt.good .box{background:var(--good)}
+.opt.bad{background:var(--coral-soft);border-color:var(--bad);animation:shake .4s}
+.opt.bad .box{background:var(--bad)}
+.why{display:none;grid-column:1/-1;font-size:15.5px;color:var(--muted);font-weight:700;border-top:2px dotted #CBD5E1;padding-top:6px}
+.why.show{display:block}
+.why:empty{display:none!important}
+.locked .opt,.locked .tf-btn,.locked .chip,.locked .gap,.locked .card-item,.locked .cn-item,.locked .fc-s{cursor:default}
+.locked .opt:hover{background:inherit}
+
+/* ---------- Richtig / Falsch ---------- */
+.tf-list{display:flex;flex-direction:column;gap:10px}
+.tf-row{display:flex;align-items:center;gap:14px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px}
+.tf-num{width:30px;height:30px;border-radius:50%;background:var(--acc-soft);border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+.tf-text{flex:1;font-size:18.5px;font-weight:700}
+.tf-text .why{border:0;padding:0;margin-top:2px}
+.tf-btns{display:flex;gap:8px;flex:none}
+.tf-btn{border:2.5px solid var(--ink);border-radius:11px;background:#fff;padding:7px 12px;font-weight:900;font-size:16px;cursor:pointer}
+.tf-btn:hover{background:var(--acc-soft)}
+.tf-btn.t.on{background:var(--mint);color:#fff}
+.tf-btn.f.on{background:var(--coral);color:#fff}
+.tf-row.good{background:var(--mint-soft);border-color:var(--good)}
+.tf-row.bad{background:var(--coral-soft);border-color:var(--bad);animation:shake .4s}
+
+/* ---------- Lückentext ---------- */
+.bank-label,.pool-label{font-weight:900;font-size:15px;color:var(--muted);margin-bottom:6px}
+.bank{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--paper);margin-bottom:20px;min-height:64px}
+.bank.over{background:var(--sun-soft)}
+.chip{border:2.5px solid var(--ink);border-radius:12px;background:var(--sun);padding:6px 14px;font-weight:900;font-size:18px;cursor:grab;box-shadow:2px 2px 0 var(--ink)}
+.chip.sel{outline:4px solid var(--acc);outline-offset:2px;transform:translateY(-2px)}
+.chip.used{opacity:.25;box-shadow:none;pointer-events:none;border-style:dashed}
+.gap-text{font-size:21px;line-height:2.4;margin:0}
+.gap{display:inline-block;min-width:150px;height:42px;line-height:36px;vertical-align:middle;border:2.5px dashed var(--ink);border-radius:10px;padding:0 12px;text-align:center;background:#fff;cursor:pointer;font-weight:900;margin:0 3px}
+.gap.filled{border-style:solid;background:var(--acc-soft);cursor:grab}
+.gap.over{background:var(--sun-soft);border-color:var(--acc)}
+.gap.good{background:var(--mint-soft);border-color:var(--good)}
+.gap.bad{background:var(--coral-soft);border-color:var(--bad)}
+
+/* ---------- Zuordnen ---------- */
+.pool{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--paper);min-height:70px;margin-bottom:20px}
+.pool:empty::after{content:'Alle Karten sind verteilt 👍';color:var(--muted);font-weight:800;align-self:center}
+.pool.armed,.bucket.armed{outline:3px dashed var(--acc);outline-offset:3px;cursor:pointer}
+.pool.over{background:var(--sun-soft)}
+.card-item{background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;text-align:left;cursor:grab;max-width:340px;box-shadow:2px 2px 0 var(--ink);line-height:1.35}
+.card-item.sel{outline:4px solid var(--acc);outline-offset:2px}
+.card-item.dragging{opacity:.4}
+.card-item.good{background:var(--mint-soft);border-color:var(--good)}
+.card-item.bad{background:var(--coral-soft);border-color:var(--bad)}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bucket{border:2.5px solid var(--ink);border-radius:16px;background:#fff;overflow:hidden;min-height:210px;display:flex;flex-direction:column}
+.bucket-head{font-family:var(--fd);font-weight:600;font-size:21px;padding:10px 16px;border-bottom:2.5px solid var(--ink);background:var(--acc-soft)}
+.bucket:nth-child(2) .bucket-head{background:var(--sun-soft)}
+.bucket-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bucket-body .card-item{max-width:none}
+.bucket.over{background:var(--sun-soft)}
+
+/* ---------- Verbinden ---------- */
+.cn{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) 110px minmax(0,1.5fr);align-items:start}
+.cn-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.cn-col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+.cn-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:62px;cursor:pointer;user-select:none;transition:background .12s;touch-action:none}
+.cn-item:hover{background:var(--acc-soft)}
+.cn-item.left .cn-label{font-family:var(--fd);font-weight:600;font-size:21px}
+.cn-item.right{justify-content:flex-start}
+.cn-item.right .cn-label{font-weight:700;font-size:17px;line-height:1.3}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
+.cn-item.linked .dot{background:var(--ink)}
+.cn-item.active{background:var(--sun-soft);outline:3px solid var(--acc)}
+.cn-item.good{background:var(--mint-soft);border-color:var(--good)}
+.cn-item.bad{background:var(--coral-soft);border-color:var(--bad)}
+.cn-tools{margin-top:16px}
+
+/* ---------- Suchsel ---------- */
+.ws{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start;--ws:44px}
+.ws-grid{display:grid;gap:4px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px;user-select:none;box-shadow:var(--sh)}
+.ws-cell{width:var(--ws);height:var(--ws);display:grid;place-items:center;font-family:var(--fd);font-weight:600;font-size:22px;border-radius:9px;background:var(--paper);cursor:pointer;transition:background .1s}
+.ws-cell:hover{background:var(--acc-soft)}
+.ws-cell.found{color:#fff}
+.ws-cell.sel{background:var(--sun)!important;color:var(--ink)!important}
+.ws-cell.anchor{outline:3px solid var(--acc)}
+.ws-cell.miss{animation:miss .5s}
+.ws-side{flex:1;min-width:220px}
+.ws-side-title{font-weight:900;margin-bottom:10px}
+.ws-words{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.ws-words li{font-family:var(--fd);font-weight:600;font-size:19px;border:2.5px solid var(--ink);border-radius:10px;padding:4px 12px;background:#fff}
+.ws-words li.found{background:var(--wc);color:#fff;text-decoration:line-through}
+.ws-status{margin-top:16px;font-weight:900;color:var(--muted)}
+
+/* ---------- Reihenfolge ---------- */
+.order-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.order-item{display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;cursor:grab;font-weight:700;font-size:18px;box-shadow:2px 2px 0 var(--ink);list-style:none}
+.chip,.card-item,.order-item,.gap.filled{user-select:none;-webkit-user-select:none;touch-action:none}
+.drag-ghost{position:fixed!important;left:0;top:0;margin:0!important;pointer-events:none;z-index:95;opacity:.95;transform:rotate(2deg);box-shadow:6px 6px 0 rgba(30,42,68,.35)!important;outline:none!important}
+body.is-dragging, body.is-dragging *{cursor:grabbing!important}
+.order-item.dragging{opacity:.4}
+.order-item.drop-before{box-shadow:0 -7px 0 -1px var(--acc)}
+.order-item.drop-after{box-shadow:0 7px 0 -1px var(--acc)}
+.grip{color:var(--muted);font-size:22px;line-height:1}
+.order-num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--fd);font-weight:700}
+.order-text{flex:1}
+.order-arrows{display:flex;gap:6px}
+.arrow{width:38px;height:38px;border:2px solid var(--ink);border-radius:9px;background:#fff;cursor:pointer;font-size:14px}
+.arrow:hover:not(:disabled){background:var(--acc-soft)}
+.arrow:disabled{opacity:.3;cursor:default}
+.order-item.good{background:var(--mint-soft);border-color:var(--good)}
+.order-item.bad{background:var(--coral-soft);border-color:var(--bad)}
+.locked .order-item{cursor:default}
+
+/* ---------- Faktencheck ---------- */
+.chat{display:flex;flex-direction:column;gap:14px;max-width:800px}
+.bubble.big{font-size:20px;line-height:1.8}
+.fc-s{cursor:pointer;border-radius:6px;padding:2px 3px;transition:background .12s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fc-s:hover{background:var(--sun-soft)}
+.fc-s.on{background:var(--coral-soft);text-decoration:underline wavy var(--bad);text-underline-offset:5px}
+.fc-s.good{background:var(--mint-soft);text-decoration:line-through;text-decoration-color:var(--good)}
+.fc-s.bad{background:#FFD3CB;outline:2px solid var(--bad)}
+.fc-fixes{margin-top:18px;background:var(--mint-soft);border:2.5px solid var(--ink);border-radius:14px;padding:14px 18px}
+.fc-fixes:empty{display:none}
+.fc-fixes h4{font-size:20px;margin-bottom:8px}
+.fc-fixes p{font-size:17px}
+.fc-fixes s{color:var(--muted)}
+
+/* ---------- Rätsel ---------- */
+.rd{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:30px;align-items:start;--cell:42px}
+.rd-grid{display:flex;flex-direction:column;gap:5px}
+.rd-row{display:flex;align-items:center;gap:8px;border-radius:10px;padding:2px}
+.rd-num{width:24px;font-weight:900;color:var(--muted);text-align:right}
+.rd-cells{display:grid;gap:4px}
+.rd-cell{width:var(--cell);height:var(--cell);text-align:center;font-family:var(--fd);font-weight:600;font-size:22px;text-transform:uppercase;border:2.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:0}
+.rd-cell.sol{background:var(--sun)}
+.rd-cell:focus{outline:3px solid var(--acc);outline-offset:1px}
+.rd-row.good .rd-cell{border-color:var(--good);background:var(--mint-soft)}
+.rd-row.good .rd-cell.sol{background:var(--sun)}
+.rd-row.bad .rd-cell{border-color:var(--bad);background:var(--coral-soft)}
+.rd-row.bad .rd-cell.sol{background:#FFD9A8}
+.rd-clues{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:9px;font-size:17.5px;font-weight:700}
+.rd-clues small{color:var(--muted);font-weight:800}
+.rd-sol{margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rd-sol b{font-family:var(--fd);font-size:20px;font-weight:600}
+.rd-sol-boxes{display:flex;gap:4px}
+.rd-sol-boxes span{width:40px;height:40px;border:2.5px solid var(--ink);border-radius:8px;background:var(--sun);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:22px}
+.rd-reveal{margin-top:16px;font-family:var(--fd);font-size:26px;font-weight:600;background:var(--sun-soft);border:2.5px solid var(--ink);border-radius:14px;padding:12px 18px;text-align:center}
+
+/* ---------- Experiment: Wort-Vorhersage ---------- */
+.pr-head{font-weight:900;color:var(--acc);font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.pr-q{font-weight:700;color:var(--muted);margin:4px 0 14px}
+.pr-sentence{font-family:var(--fd);font-weight:500;font-size:32px;margin-bottom:18px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:16px 20px}
+.pr-blank{display:inline-block;min-width:130px;border-bottom:4px dashed var(--acc);text-align:center;color:var(--muted)}
+.pr-blank.filled{color:var(--acc);border-bottom-style:solid}
+.pr-opts{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pr-opt{font-size:22px}
+.pr-opt.picked{background:var(--sun)}
+.pr-opt:disabled{opacity:1}
+.pr-opt:disabled:not(.picked){opacity:.45}
+.pr-bars-title{font-weight:900;font-size:16px;color:var(--muted);margin:0 0 8px}
+.pr-bar{display:grid;grid-template-columns:170px 1fr 100px;gap:12px;align-items:center;font-weight:800;margin-bottom:8px}
+.pr-word{font-family:var(--fd);font-size:20px;font-weight:600}
+.you-tag{font-family:'Nunito',sans-serif;font-size:13px;color:var(--muted);font-weight:900}
+.pr-track{height:24px;border:2.5px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.pr-track i{display:block;height:100%;width:0;background:#B9C7F5;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pr-bar.top .pr-track i{background:var(--mint)}
+.pr-pct{color:var(--muted)}
+.pr-msg{font-weight:800;margin:12px 0 14px;padding:10px 14px;border-radius:12px;border:2px solid var(--ink)}
+.pr-msg.good{background:var(--mint-soft)} .pr-msg.meh{background:var(--sun-soft)}
+.pr-summary{text-align:center;padding:6px 0}
+.big-emoji{font-size:64px;line-height:1}
+.pr-summary h3{font-size:28px;margin:8px 0 10px}
+.pr-summary p{font-size:19px;max-width:60ch;margin:0 auto 14px}
+
+/* ---------- Experiment: Pixel ---------- */
+.px-layout{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.px-grid{display:grid;grid-template-columns:repeat(10,38px);gap:2px;background:#CBD5E1;border:2.5px solid var(--ink);border-radius:10px;padding:2px;user-select:none;box-shadow:var(--sh);overflow:hidden}
+.px-cell{width:38px;height:38px;background:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;color:var(--ink);cursor:crosshair;transition:background .15s}
+.px-cell.zero{color:#B4BECC;cursor:default}
+.px-cell.painted{color:transparent}
+.px-grid.numbers .px-cell{color:var(--ink)!important;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.px-grid.numbers .px-cell.zero{color:#94A3B8!important}
+.px-side{flex:1;min-width:260px;display:flex;flex-direction:column;gap:14px}
+.px-legend{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px}
+.px-key{display:flex;align-items:center;gap:8px;font-weight:800}
+.px-key b{font-family:var(--fd);font-size:20px;width:20px}
+.px-key i{width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;display:inline-block}
+.px-counter{font-weight:800}
+.px-btns{display:flex;gap:10px;flex-wrap:wrap}
+.px-quiz h3{font-size:22px;margin-bottom:10px}
+.tr-opts{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-bottom:12px}
+.tr-opt{font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;text-align:left}
+.tr-opt.right{background:var(--mint);color:#fff;opacity:1!important}
+.tr-opt.wrong{background:var(--coral-soft);text-decoration:line-through}
+
+/* ---------- Experiment: Katzen-KI ---------- */
+.tr-intro{font-size:19px}
+.tr-layout{display:grid;grid-template-columns:1fr;gap:16px}
+.tr-panel{border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px 16px;background:var(--paper)}
+.pool-panel{background:var(--acc-soft)}
+.tr-title{font-family:var(--fd);font-weight:600;font-size:20px;margin-bottom:10px}
+.tr-small{font-size:16px;font-weight:700;color:var(--muted);margin:-4px 0 12px}
+.tr-row{display:flex;flex-wrap:wrap;gap:14px}
+.tr-img{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;width:108px}
+button.tr-img{cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
+button.tr-img:hover{transform:translate(-2px,-2px)}
+.tr-img.added{border-color:var(--acc);border-width:3px}
+.tr-label{font-size:14px;font-weight:900;background:var(--sun-soft);border:1.5px solid var(--ink);border-radius:6px;padding:0 6px}
+.tr-x{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:900}
+.tr-actions{margin:16px 0}
+.tr-tests:empty{display:none}
+.tr-tests{margin-bottom:6px}
+.tr-test{width:150px;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .35s both}
+.tr-test.ok{background:var(--mint-soft)} .tr-test.no{background:var(--coral-soft)}
+.tr-says{font-size:15px;font-weight:700}
+.tr-conf{width:100%;height:12px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.tr-conf i{display:block;height:100%;background:var(--acc)}
+.tr-pct{font-size:13.5px;font-weight:900;color:var(--muted)}
+.tr-verdict{font-weight:900;font-size:15px}
+.tr-q{margin-top:18px;border:2.5px solid var(--ink);border-radius:16px;padding:16px;background:#fff}
+.tr-q h3{font-size:22px;margin-bottom:12px}
+.tr-msg{margin-top:14px}
+.tr-msg:empty{display:none}
+
+/* ---------- Modal, Toast, Urkunde ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(30,42,68,.55);display:grid;place-items:center;z-index:50;padding:20px;overflow:auto;animation:fade .2s}
+.modal{position:relative;width:100%;max-width:600px;padding:30px;max-height:calc(100vh - 40px);overflow:auto}
+.modal.wide{max-width:880px}
+.modal-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;cursor:pointer;font-size:18px;font-weight:900;z-index:2}
+.modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;justify-content:center}
+.celebrate{text-align:center}
+.celebrate h2{font-size:34px;margin:8px 0 10px}
+.teacher h2{font-size:32px;margin-bottom:4px}
+.teacher h3{font-size:22px;margin:22px 0 8px}
+.teacher ul{padding-left:22px;margin:0}
+.teacher li{margin-bottom:6px;font-size:17px}
+.plan{width:100%;border-collapse:collapse;font-size:16.5px}
+.plan th,.plan td{border:2px solid var(--ink);padding:8px 10px;text-align:left;vertical-align:top}
+.plan th{background:var(--blue-soft);font-family:var(--fd);font-weight:600}
+.plan td:first-child{white-space:nowrap;font-weight:900}
+.st-overview{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15.5px}
+.st-overview div{padding:4px 0;border-bottom:1px dashed #CBD5E1}
+.tm-row{display:flex;gap:12px;align-items:flex-start;margin-top:22px;background:var(--sun-soft);border:2.5px solid var(--ink);border-radius:14px;padding:14px;cursor:pointer;font-size:17px}
+.tm-row input{width:24px;height:24px;margin-top:2px;accent-color:var(--blue);flex:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:45;background:#fff;border:2.5px solid var(--ink);border-radius:14px;box-shadow:var(--sh);padding:12px 20px;font-weight:800;animation:toastIn .3s;max-width:90vw;text-align:center}
+.toast.out{opacity:0;transform:translate(-50%,20px);transition:all .4s}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80;display:none}
+
+.cert{padding:6px}
+.cert-in{border:7px double var(--ink);border-radius:20px;padding:30px 34px 26px;text-align:center;background:radial-gradient(circle at 50% 0%,var(--sun-soft),#fff 62%)}
+.cert-medal{font-size:58px;line-height:1}
+.cert-kicker{font-family:var(--fd);font-weight:700;font-size:50px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);line-height:1.1}
+.cert-sub{font-weight:800;color:var(--muted);font-size:16px}
+.cert-name{font-family:var(--fd);font-weight:700;font-size:46px;margin:22px auto 8px;padding:0 30px 4px;border-bottom:3px solid var(--ink);display:inline-block;min-width:60%}
+.cert-text{font-size:19px;max-width:56ch;margin:10px auto 18px}
+.cert-badges{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.cbadge{border:2.5px solid var(--ink);border-radius:14px;padding:8px 16px;font-family:var(--fd);font-weight:600;font-size:19px;opacity:.35;background:#fff}
+.cbadge.on{opacity:1}
+.cbadge.basis.on{background:var(--blue-soft)} .cbadge.expert.on{background:var(--violet-soft)}
+.cert-stars{margin-top:16px;font-family:var(--fd);font-weight:600;font-size:24px}
+.cert-merke{margin:14px auto 0;font-size:17px}
+.cert-foot{display:flex;justify-content:space-between;gap:60px;margin-top:34px}
+.cf{flex:1;display:flex;flex-direction:column;align-items:center}
+.cf .val{font-weight:800;min-height:26px}
+.cf .line{width:100%;border-top:2px solid var(--ink)}
+.cf small{font-weight:800;color:var(--muted)}
+
+/* ---------- Animationen ---------- */
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.pulse{animation:pulse 1.1s ease-in-out 3}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes miss{0%,100%{background:var(--paper)}30%{background:#FFB3A6}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fade{from{opacity:0}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Kleinere Bildschirme ---------- */
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr} .ha{display:none}
+  .hero-title{font-size:56px}
+  .how{grid-template-columns:1fr 1fr;row-gap:26px}
+  .info-grid{grid-template-columns:1fr}
+  .opt-grid,.buckets{grid-template-columns:1fr}
+  .cn{grid-template-columns:minmax(0,.9fr) 50px minmax(0,1.4fr)}
+  .rd{grid-template-columns:1fr}
+  .progress .p-text{display:none}
+  .st-overview{grid-template-columns:1fr}
+  .pr-bar{grid-template-columns:110px 1fr 80px}
+}
+
+/* ---------- Druck (Urkunde) ---------- */
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff!important}
+  body.print-cert #topbar, body.print-cert #app, body.print-cert .toast{display:none!important}
+  body.print-cert .modal-bg{position:static;background:none;padding:0;display:block;animation:none}
+  body.print-cert .modal{box-shadow:none;border:0;max-width:none;max-height:none;overflow:visible;padding:0}
+  .no-print,.modal-x{display:none!important}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body class="on-start">
+
+<header id="topbar"><div class="inner">
+  <button class="logo" id="logoBtn" type="button" title="Zur Übersicht"><span class="chip">KI</span><span>KI-Werkstatt</span></button>
+  <div class="progress"><span class="p-text"></span><div class="bar"><i></i></div></div>
+  <div class="who"><span class="who-name"></span><span class="star-count" title="Gesammelte Sterne">⭐ <b>0</b></span></div>
+</div></header>
+
+<main id="app"></main>
+<div id="modal-root"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =========================================================
+   KI-Werkstatt · Medienunterricht Klasse 4
+   Läuft komplett im Browser. Fortschritt wird nur lokal gespeichert.
+   ========================================================= */
+
+// ---------- Konstanten ----------
+const STORE_KEY = 'ki-werkstatt-klasse4-v1';
+const NS = 'http://www.w3.org/2000/svg';
+const PIX_COLORS = ['#FFFFFF','#F59E42','#1F9D6B','#F48FB1'];
+const PIX_NAMES = ['weiß','orange','grün','rosa'];
+const CAT_PIX = ['1000000001','1100000011','1111111111','1111111111','1221111221','1221111221','1111331111','1111111111','0111111110','0011111100'];
+const HEART = ['01010','11111','11111','01110','00100'];
+const ANIMAL_COL = {orange:'#F59E42', black:'#34343F', grey:'#A3ACB8', white:'#FFFFFF', brown:'#B5804A'};
+const COLOR_WORD = {orange:'orange', black:'schwarze', grey:'graue', white:'weiße'};
+const LINE_COLORS = ['#2F5BEA','#EF5B42','#7A4FE0','#D89B00','#1F9D6B','#D6336C'];
+const FOUND_COLORS = ['#2F5BEA','#EF5B42','#7A4FE0','#C98A00','#1F9D6B','#D6336C','#0E7C86'];
+
+const FORMAT = {
+  info:['📖','Lesen'], multi:['☑️','Ankreuzen'], truefalse:['⚖️','Richtig oder falsch?'],
+  gap:['🧩','Lückentext'], sortinto:['🗂️','Zuordnen'], connect:['🔗','Verbinden'],
+  wordsearch:['🔍','Suchsel'], order:['🔢','Reihenfolge sortieren'], factcheck:['🕵️','Ankreuzen: Faktencheck'],
+  riddle:['🧠','Rätsel'], predict:['🧪','Experiment'], pixel:['🧪','Experiment'], train:['🧪','Experiment']
+};
+const HINTS = {
+  multi:'Klicke auf die Karten. Du kannst mehrere ankreuzen.',
+  truefalse:'Klicke bei jedem Satz auf „Richtig“ oder „Falsch“.',
+  gap:'Ziehe ein Wort in eine Lücke – oder klicke erst das Wort und dann die Lücke an. Ein Klick auf eine volle Lücke macht sie wieder leer.',
+  sortinto:'Ziehe die Karten in die Körbe – oder klicke erst eine Karte und dann einen Korb an.',
+  connect:'Klicke ein Wort links an und dann die passende Erklärung rechts. Du kannst die Linie auch mit gedrückter Maustaste ziehen.',
+  wordsearch:'Halte die Maustaste gedrückt und ziehe über ein Wort. Oder: ersten Buchstaben anklicken, dann den letzten.',
+  order:'Ziehe die Karten an die richtige Stelle – oder benutze die Pfeile ▲ ▼.',
+  factcheck:'Klicke auf einen Satz, um ihn als falsch zu markieren. Ein zweiter Klick nimmt die Markierung wieder weg.',
+  riddle:'Klicke in ein Kästchen und tippe die Buchstaben ein. Für Ü kannst du auch U tippen.'
+};
+const AUTO = new Set(['predict','pixel','train','wordsearch']);
+
+// ---------- Hilfsfunktionen ----------
+const $ = (s, el=document) => el.querySelector(s);
+function h(tag, attrs, ...children){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v==null || v===false) continue;
+    if (k==='class') el.className = v;
+    else if (k==='html') el.innerHTML = v;
+    else if (k==='style') el.style.cssText = v;
+    else if (k.startsWith('on') && typeof v==='function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true ? '' : v);
+  }
+  for (const c of children.flat()){
+    if (c==null || c===false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function shuffle(arr, rng=Math.random){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function listJoin(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' und '+a[a.length-1]; }
+function starStr(n){ return n>0 ? '⭐'.repeat(n) : '0 Sterne'; }
+function fbShow(el, kind, html){ el.innerHTML=''; const d=h('div',{class:'fb '+kind, html}); el.append(d); }
+function shakeEl(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function praise(){ const p=['Super!','Klasse!','Stark!','Spitze!','Toll gemacht!','Prima!']; return p[Math.floor(Math.random()*p.length)]; }
+
+// Eigenes Ziehen & Ablegen mit Maus (funktioniert in Chrome, Edge, Firefox und Safari gleich)
+function enableDrag(el, opts){
+  el.addEventListener('pointerdown', e=>{
+    if (e.button!==0) return;
+    if (opts.ignore && e.target.closest(opts.ignore)) return;
+    if (opts.canDrag && !opts.canDrag()) return;
+    const sx=e.clientX, sy=e.clientY; let ghost=null, started=false;
+    const move = ev=>{
+      if (!started){
+        if (Math.hypot(ev.clientX-sx, ev.clientY-sy) < 6) return;
+        started=true; const r=el.getBoundingClientRect();
+        ghost=el.cloneNode(true); ghost.classList.remove('sel','good','bad'); ghost.classList.add('drag-ghost');
+        ghost.style.width=r.width+'px'; ghost._dx=sx-r.left; ghost._dy=sy-r.top; document.body.append(ghost);
+        el.classList.add('dragging'); document.body.classList.add('is-dragging');
+        if (opts.start) opts.start();
+      }
+      ev.preventDefault();
+      ghost.style.left=(ev.clientX-ghost._dx)+'px'; ghost.style.top=(ev.clientY-ghost._dy)+'px';
+      if (opts.over) opts.over(document.elementFromPoint(ev.clientX, ev.clientY), ev);
+    };
+    const up = ev=>{
+      document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+      if (!started) return;
+      ghost.remove(); el.classList.remove('dragging'); document.body.classList.remove('is-dragging');
+      if (opts.over) opts.over(null, ev);
+      if (ev.type==='pointerup') opts.drop(document.elementFromPoint(ev.clientX, ev.clientY), ev);
+      const sup = ce=>{ ce.stopPropagation(); ce.preventDefault(); };
+      window.addEventListener('click', sup, true); setTimeout(()=>window.removeEventListener('click', sup, true), 0);
+    };
+    document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+  });
+}
+
+// ---------- Zustand ----------
+function fresh(){ return {name:'', stars:{}, done:{}, seen:{}, teacher:false, basisCelebrated:false, expertCelebrated:false}; }
+function load(){ try{ const s=localStorage.getItem(STORE_KEY); return s ? Object.assign(fresh(), JSON.parse(s)) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+let S = load() || fresh();
+let view = {name:'start'};
+let cleanups = [];
+let refs = null;
+
+// ---------- Bild-Bausteine ----------
+function animal(k, color, size=84){
+  const fill = ANIMAL_COL[color]; const st = '#1E2A44';
+  if (k==='cat'){
+    const dark = color==='black';
+    const eye = dark ? '#F5D90A' : '#7BC67E'; const wh = dark ? '#E5E7EB' : '#1E2A44';
+    return `<svg class="animal" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+      <path d="M20 46 L24 9 L46 30 Z" fill="${fill}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M80 46 L76 9 L54 30 Z" fill="${fill}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M26 20 L28 36 L39 30 Z" fill="#F48FB1" opacity=".85"/>
+      <path d="M74 20 L72 36 L61 30 Z" fill="#F48FB1" opacity=".85"/>
+      <ellipse cx="50" cy="58" rx="34" ry="30" fill="${fill}" stroke="${st}" stroke-width="3"/>
+      <ellipse cx="37" cy="54" rx="6" ry="7" fill="${eye}" stroke="${st}" stroke-width="1.5"/>
+      <ellipse cx="63" cy="54" rx="6" ry="7" fill="${eye}" stroke="${st}" stroke-width="1.5"/>
+      <ellipse cx="37" cy="55" rx="2" ry="5" fill="#1E2A44"/>
+      <ellipse cx="63" cy="55" rx="2" ry="5" fill="#1E2A44"/>
+      <path d="M45 66 L55 66 L50 72 Z" fill="#F48FB1" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M50 72 Q46 78 41 76 M50 72 Q54 78 59 76" fill="none" stroke="${wh}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M40 69 L17 64 M40 73 L17 77 M60 69 L83 64 M60 73 L83 77" stroke="${wh}" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg class="animal" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+    <ellipse cx="50" cy="54" rx="30" ry="31" fill="${fill}" stroke="${st}" stroke-width="3"/>
+    <ellipse cx="22" cy="50" rx="11" ry="23" fill="#7A4E26" stroke="${st}" stroke-width="3" transform="rotate(18 22 50)"/>
+    <ellipse cx="78" cy="50" rx="11" ry="23" fill="#7A4E26" stroke="${st}" stroke-width="3" transform="rotate(-18 78 50)"/>
+    <circle cx="39" cy="48" r="4.5" fill="#1E2A44"/><circle cx="61" cy="48" r="4.5" fill="#1E2A44"/>
+    <circle cx="40.5" cy="46.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="46.5" r="1.4" fill="#fff"/>
+    <ellipse cx="50" cy="68" rx="15" ry="11" fill="#F1DEC0" stroke="${st}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="62" rx="6" ry="4.5" fill="#1E2A44"/>
+    <path d="M50 66 L50 71 M50 71 Q45 75 41 72 M50 71 Q55 75 59 72" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M46 74 Q50 85 54 74 Z" fill="#F48FB1" stroke="${st}" stroke-width="1.5"/>
+  </svg>`;
+}
+function iconRow(items){ return `<div class="icon-row">${items.map(([i,t])=>`<div class="icon-tile"><span class="ei">${i}</span><small>${t}</small></div>`).join('')}</div>`; }
+function flow(items){ return `<div class="flow">${items.map(([i,t],n)=>`${n?'<div class="flow-arrow">↓</div>':''}<div class="flow-node"><span class="ei">${i}</span><span>${t}</span></div>`).join('')}</div>`; }
+function chatDemo(){
+  const bars = [['Fell',62],['Herz',9],['Fahrrad',0]].map(([w,p])=>`<div class="mb"><span>${w}</span><i><b style="width:${Math.max(p,2)}%"></b></i><em>${p? p+' %' : '&lt; 1 %'}</em></div>`).join('');
+  return `<div class="chat-demo">
+    <div class="bubble you"><div class="bubble-who">🧒 Du</div>Erzähl mir etwas über Katzen!</div>
+    <div class="bubble bot"><div class="bubble-who">🤖 Chatbot</div>Katzen haben ein weiches <span class="blink">▍</span></div>
+    <div class="mini-bars"><div class="mb-title">Welches Wort kommt als Nächstes?</div>${bars}</div>
+  </div>`;
+}
+function pixelZoom(){
+  const col = HEART.map(r=>[...r].map(v=>`<i style="background:${v==='1'?'#EF5B42':'#fff'}"></i>`).join('')).join('');
+  const num = HEART.map(r=>[...r].map(v=>`<i>${v}</i>`).join('')).join('');
+  return `<div class="pz"><div class="pz-box"><div class="pz-grid">${col}</div><small>So siehst du das Bild</small></div><div class="pz-arrow">→</div><div class="pz-box"><div class="pz-grid">${num}</div><small>So „sieht“ es der Computer</small></div></div>`;
+}
+function tipCards(items){ return `<div class="tips">${items.map(([i,t,s])=>`<div class="tip"><span class="ei">${i}</span><div><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>`; }
+function trainPreview(){
+  const figs = [['cat','orange','Katze'],['cat','black','Katze'],['dog','brown','Hund'],['cat','white','Katze']]
+    .map(([k,c,l])=>`<figure>${animal(k,c,66)}<figcaption>🏷️ ${l}</figcaption></figure>`).join('');
+  return `<div class="tp"><div class="tp-row">${figs}</div><small>Beschriftete Trainingsbilder</small></div>`;
+}
+function pixelMini(){ return `<div class="pm">${CAT_PIX.map(r=>[...r].map(v=>`<i style="background:${PIX_COLORS[+v]}"></i>`).join('')).join('')}</div>`; }
+function heroArt(){
+  return `<div class="ha">
+    <div class="ha-card ha-pix">${pixelMini()}<span class="ha-cap">1 0 0 0 0 0 0 0 0 1 …</span></div>
+    <div class="ha-card ha-chat"><div class="bubble bot"><div class="bubble-who">🤖 Chatbot</div>Es war einmal ein <span class="hl">König</span><span class="blink">▍</span></div></div>
+    <div class="ha-tag ha-t1">🧪 Experimente</div>
+    <div class="ha-tag ha-t2">⭐ Sterne sammeln</div>
+  </div>`;
+}
+
+// =========================================================
+//  INHALTE: 9 Stationen (Stufe 1 Basiswissen, Stufe 2 Expertenwissen)
+// =========================================================
+const STATIONS = [
+// ---------------- STUFE 1: BASISWISSEN ----------------
+{ id:'b1', level:'basis', icon:'🤖', title:'Was ist KI?', min:4, steps:[
+  { id:'b1-info', type:'info', title:'Was ist eigentlich KI?',
+    body:`<p><b>KI</b> ist die Abkürzung für <b>Künstliche Intelligenz</b>. So nennt man Computerprogramme, die aus sehr vielen Beispielen gelernt haben.</p>
+          <p>Dadurch können sie Dinge, die früher nur Menschen konnten: <b>Sprache verstehen</b>, <b>Texte schreiben</b> oder <b>Bilder erkennen</b>.</p>`,
+    visual: iconRow([['🗣️','Sprach&shy;assistent'],['🌍','Über&shy;setzer'],['📷','Gesichts&shy;erkennung'],['💬','Chatbot']]),
+    merke:'Eine KI ist kein Mensch. Sie denkt nicht wie du und hat keine Gefühle. Sie ist ein Werkzeug – eine Maschine.' },
+  { id:'b1-multi', type:'multi', prompt:'Wo steckt KI drin? Kreuze <b>alle</b> richtigen Antworten an.', options:[
+    {icon:'🗣️', text:'Ein Sprachassistent, der deine Frage versteht und beantwortet', correct:true, why:'Er hat aus sehr vielen Sprachbeispielen gelernt.'},
+    {icon:'🧮', text:'Ein Taschenrechner', correct:false, why:'Ein Taschenrechner rechnet nach festen Regeln. Er lernt nichts dazu.'},
+    {icon:'🌍', text:'Eine App, die einen Satz in eine andere Sprache übersetzt', correct:true, why:'Sie hat aus Millionen übersetzten Sätzen gelernt.'},
+    {icon:'⏰', text:'Ein Wecker, der jeden Morgen um 7 Uhr klingelt', correct:false, why:'Der Wecker macht immer genau dasselbe. Dafür braucht man keine KI.'},
+    {icon:'📱', text:'Ein Handy, das dein Gesicht erkennt und sich entsperrt', correct:true, why:'Das ist Bilderkennung mit KI.'},
+    {icon:'💬', text:'Ein Chatbot, mit dem man schreiben kann', correct:true, why:'In einem Chatbot steckt ein Sprachmodell – eine KI.'}
+  ]}
+]},
+{ id:'b2', level:'basis', icon:'🐶', title:'Wie lernt eine KI?', min:4, steps:[
+  { id:'b2-info', type:'info', title:'Wie lernt eine KI?',
+    body:`<p>Wie hast du gelernt, was ein Hund ist? Du hast <b>viele</b> Hunde gesehen: große, kleine, braune, gefleckte. Irgendwann wusstest du: Das ist ein Hund!</p>
+          <p>Eine KI lernt so ähnlich. Menschen zeigen ihr sehr viele Beispiele. Diese Beispiele heißen <b>Trainingsdaten</b>.</p>
+          <p>Die KI sucht darin nach <b>Mustern</b> – also nach Dingen, die immer wieder vorkommen. Zum Beispiel: vier Beine, Fell, Schnauze.</p>`,
+    visual: flow([['🐕 🐩 🐶','ganz viele Beispiele'],['🧠','KI sucht Muster'],['✅','„Das ist ein Hund!“']]),
+    merke:'Je mehr gute Beispiele, desto besser wird die KI. Trotzdem kann sie Fehler machen.' },
+  { id:'b2-tf', type:'truefalse', prompt:'Lies jeden Satz. Ist er <b>richtig</b> oder <b>falsch</b>?', items:[
+    {text:'Eine KI lernt aus vielen Beispielen.', answer:true},
+    {text:'Die Beispiele, aus denen eine KI lernt, heißen Trainingsdaten.', answer:true},
+    {text:'Eine KI weiß immer alles richtig.', answer:false, why:'Auch eine KI macht Fehler.'},
+    {text:'Eine KI hat Gefühle, genau wie du.', answer:false, why:'Eine KI ist eine Maschine. Sie fühlt nichts.'},
+    {text:'Menschen bauen und trainieren KI.', answer:true},
+    {text:'Eine KI erkennt Katzen, auch wenn sie noch nie ein Katzenbild gesehen hat.', answer:false, why:'Ohne Beispiele kann sie das nicht lernen.'}
+  ]}
+]},
+{ id:'b3', level:'basis', icon:'💬', title:'Chatbots: Wort für Wort', min:7, steps:[
+  { id:'b3-info', type:'info', title:'Wie schreibt ein Chatbot?',
+    body:`<p>Ein <b>Chatbot</b> ist ein Programm, mit dem du schreiben kannst. In ihm steckt ein großes <b>Sprachmodell</b>. Fachleute sagen dazu <b>LLM</b> (englisch: <i>Large Language Model</i>).</p>
+          <p>Das Sprachmodell hat riesig viele <b>Texte</b> gelesen: Bücher, Internetseiten, Geschichten. Dabei hat es gelernt, welche Wörter oft zusammen vorkommen.</p>
+          <p>Wenn du etwas fragst, überlegt der Chatbot <b>Wort für Wort</b>: Welches Wort passt jetzt <b>am wahrscheinlichsten</b>?</p>`,
+    visual: chatDemo(),
+    merke:'Ein Chatbot sagt immer das nächste Wort voraus. So entsteht Wort für Wort seine Antwort.' },
+  { id:'b3-predict', type:'predict', prompt:'Sei selbst ein Sprachmodell! Welches Wort kommt als Nächstes?', rounds:[
+    {start:'Es war einmal ein', options:[['König',48],['Drache',22],['Kühlschrank',0]]},
+    {start:'Nach dem Frühstück putze ich mir die', options:[['Zähne',86],['Schuhe',4],['Wolken',0]]},
+    {start:'Im Winter ist es draußen oft', options:[['kalt',71],['dunkel',17],['lila',0]]},
+    {start:'Mein Hund kann ganz laut', options:[['bellen',78],['flüstern',3],['rechnen',0]]}
+  ]},
+  { id:'b3-gap', type:'gap', prompt:'Fülle die Lücken mit den passenden Wörtern.',
+    text:'Ein Chatbot hat sehr viele {Texte} gelesen. Daraus hat er gelernt, welche {Wörter} oft zusammen vorkommen. Wenn du ihm eine Frage stellst, wählt er immer das {wahrscheinlichste} nächste Wort. Ein Chatbot ist aber kein {Mensch}. Deshalb kann er sich auch {irren}.',
+    extra:[] }
+]},
+{ id:'b4', level:'basis', icon:'🖼️', title:'Wie Computer Bilder sehen', min:7, steps:[
+  { id:'b4-info', type:'info', title:'Wie „sieht“ ein Computer ein Bild?',
+    body:`<p>Ein Computer hat keine Augen. Für ihn besteht jedes Bild aus ganz vielen winzigen Farbpunkten. Diese Punkte heißen <b>Pixel</b>.</p>
+          <p>Jeder Pixel ist für den Computer eine <b>Zahl</b>. Ein Handyfoto hat Millionen davon!</p>
+          <p>Eine KI für <b>Bilderkennung</b> hat tausende Bilder gesehen, bei denen dabeistand, was darauf ist. So hat sie Muster gelernt: <i>spitze Ohren + Schnurrhaare + Fell</i> = wahrscheinlich eine Katze.</p>`,
+    visual: pixelZoom(),
+    merke:'Für den Computer ist ein Bild nur eine lange Liste von Zahlen. Die KI findet darin Muster.' },
+  { id:'b4-pixel', type:'pixel', prompt:'Male nach Zahlen – so wie ein Computer!' },
+  { id:'b4-sort', type:'sortinto', prompt:'Was macht eine <b>Bild-KI</b>, was eine <b>Sprach-KI</b>? Ordne jede Karte zu.',
+    buckets:[{id:'bild',icon:'🖼️',label:'Bild-KI (Bilderkennung)'},{id:'text',icon:'💬',label:'Sprach-KI (Sprachmodell)'}],
+    items:[
+      {text:'Das Handy entsperrt sich, wenn es dein Gesicht sieht.', b:'bild'},
+      {text:'Ein Programm schreibt eine Geschichte über Drachen.', b:'text'},
+      {text:'Eine App erkennt, welche Pflanze auf deinem Foto ist.', b:'bild'},
+      {text:'Ein Chatbot beantwortet deine Frage zu Dinosauriern.', b:'text'},
+      {text:'Ein Auto erkennt Verkehrsschilder am Straßenrand.', b:'bild'},
+      {text:'Eine App übersetzt einen Satz ins Englische.', b:'text'}
+    ]}
+]},
+{ id:'b5', level:'basis', icon:'🔍', title:'KI-Wörter-Check', min:6, steps:[
+  { id:'b5-connect', type:'connect', prompt:'Verbinde jedes KI-Wort mit der passenden Erklärung.', pairs:[
+    {left:'KI', right:'Ein Computerprogramm, das aus Beispielen gelernt hat'},
+    {left:'Trainingsdaten', right:'Die vielen Beispiele, aus denen eine KI lernt'},
+    {left:'Pixel', right:'Ein winziger Farbpunkt in einem Bild'},
+    {left:'Chatbot', right:'Ein Programm, mit dem man schreiben kann'},
+    {left:'Muster', right:'Etwas, das immer wieder ähnlich vorkommt'}
+  ]},
+  { id:'b5-ws', type:'wordsearch', prompt:'Suchsel: Finde die 6 versteckten KI-Wörter! Sie stehen waagerecht (→) oder senkrecht (↓).',
+    words:['PIXEL','DATEN','MUSTER','CHATBOT','LERNEN','BILD'], size:10, seed:20261 }
+]},
+
+// ---------------- STUFE 2: EXPERTENWISSEN ----------------
+{ id:'e1', level:'expert', icon:'⚙️', title:'So entsteht eine Chatbot-Antwort', min:5, steps:[
+  { id:'e1-info', type:'info', title:'Was passiert im Inneren eines Chatbots?',
+    body:`<p>Bevor ein Chatbot antworten kann, wird sein Sprachmodell <b>trainiert</b>. Dafür sammeln Firmen riesige Mengen Text – viel mehr, als ein Mensch in seinem ganzen Leben lesen könnte.</p>
+          <p>Beim Training lernt das Modell, welche Wörter (genauer: Wortstückchen) wahrscheinlich aufeinander folgen. Was es gelernt hat, speichert es als riesige Menge von <b>Zahlen</b>.</p>
+          <p>Stellst du eine Frage, <b>berechnet</b> der Chatbot das wahrscheinlichste nächste Wort, hängt es an – und rechnet wieder. Wort für Wort, bis die Antwort fertig ist.</p>`,
+    visual: flow([['📚','Texte sammeln'],['🧠','Training'],['❓','Deine Frage'],['🎲','Nächstes Wort berechnen'],['💬','Fertige Antwort']]),
+    merke:'Ein Sprachmodell weiß nicht wirklich, ob etwas stimmt. Es erzeugt Sätze, die gut <i>klingen</i>.' },
+  { id:'e1-order', type:'order', prompt:'Bringe die Schritte in die richtige Reihenfolge.', items:[
+    'Menschen sammeln riesige Mengen Texte aus Büchern und dem Internet.',
+    'Das Sprachmodell lernt beim Training, welche Wörter oft aufeinander folgen.',
+    'Du schreibst eine Frage in den Chatbot.',
+    'Der Chatbot berechnet, welches Wort als Nächstes am wahrscheinlichsten passt.',
+    'Er hängt das Wort an und wiederholt das so lange, bis die Antwort fertig ist.'
+  ]}
+]},
+{ id:'e2', level:'expert', icon:'🕵️', title:'Faktencheck & sicher chatten', min:6, steps:[
+  { id:'e2-info', type:'info', title:'Stimmt das wirklich?',
+    body:`<p>Manchmal <b>erfindet</b> ein Chatbot Dinge, die gar nicht stimmen – und schreibt sie trotzdem ganz überzeugend. Fachleute nennen das <b>Halluzinieren</b>.</p>
+          <p>Deshalb gilt: Wichtige Infos immer <b>prüfen</b> – in einem Buch, bei deiner Lehrkraft oder mit der Kindersuchmaschine <i>fragFINN</i>.</p>
+          <p>Ein Chatbot ist außerdem kein Freund für Geheimnisse. Was du eintippst, kann auf den Computern der Firma gespeichert werden. Viele Chatbots darf man erst ab 13 Jahren benutzen – probiere sie nur zusammen mit Erwachsenen aus.</p>`,
+    visual: tipCards([['🕵️','Prüfen','Stimmt das? Schau nach!'],['🔒','Privat bleibt privat','Kein Name, keine Adresse, kein Passwort'],['👪','Mit Erwachsenen','Chatbots nur gemeinsam ausprobieren']]),
+    merke:'KI-Antworten immer prüfen – und persönliche Daten für dich behalten!' },
+  { id:'e2-fact', type:'factcheck', prompt:'Ein Chatbot hat diese Antwort geschrieben. <b>Zwei Sätze sind falsch!</b> Finde sie.',
+    question:'Was weißt du über Pinguine?',
+    sentences:[
+      {t:'Pinguine sind Vögel.'},
+      {t:'Sie können nicht fliegen, aber sehr gut schwimmen.'},
+      {t:'Pinguine leben am Nordpol, gleich neben den Eisbären.', wrong:true, fix:'Pinguine leben fast nur auf der Südhalbkugel, zum Beispiel in der Antarktis. Eisbären leben im hohen Norden – in der Natur treffen sich die beiden nie.'},
+      {t:'Der Kaiserpinguin ist die größte Pinguinart.'},
+      {t:'Am liebsten fressen Pinguine Bananen.', wrong:true, fix:'Pinguine fressen Fische, Krill (kleine Krebse) und Tintenfische.'},
+      {t:'Ihr dichtes Federkleid hält sie warm.'}
+    ]},
+  { id:'e2-sort', type:'sortinto', prompt:'Darf ich das in einen Chatbot schreiben? Ordne jede Karte zu.',
+    buckets:[{id:'ok',icon:'✅',label:'Das ist okay'},{id:'priv',icon:'⛔',label:'Lieber nicht – privat!'}],
+    items:[
+      {text:'„Erkläre mir, wie ein Vulkan funktioniert.“', b:'ok'},
+      {text:'„Ich heiße Lena Schmidt und wohne in der Gartenstraße 5.“', b:'priv'},
+      {text:'„Mein Passwort für das Tablet ist Sonne123.“', b:'priv'},
+      {text:'„Hilf mir, ein Gedicht über den Herbst zu schreiben.“', b:'ok'},
+      {text:'Ein Foto von meiner Freundin hochladen, ohne sie zu fragen', b:'priv'},
+      {text:'„Welche Tiere leben im Regenwald?“', b:'ok'},
+      {text:'„Die Handynummer von meiner Mama ist …“', b:'priv'}
+    ]}
+]},
+{ id:'e3', level:'expert', icon:'🐱', title:'Trainiere eine Bild-KI', min:7, steps:[
+  { id:'e3-info', type:'info', title:'Wie wird eine Bild-KI trainiert?',
+    body:`<p>Um einer KI beizubringen, Katzen zu erkennen, braucht man <b>tausende Fotos</b>. Menschen schreiben zu jedem Foto dazu, was darauf zu sehen ist – zum Beispiel „Katze“ oder „Hund“. Das nennt man <b>beschriften</b>.</p>
+          <p>Die KI sucht in den Fotos nach Mustern. Danach wird sie mit <b>neuen Fotos getestet</b>, die sie noch nie gesehen hat. Sie sagt dann, wie sicher sie ist – zum Beispiel „Katze: 92 %“.</p>`,
+    visual: trainPreview(),
+    merke:'Eine KI ist nur so gut wie ihre Trainingsdaten. Fehlen Beispiele oder sind Bilder falsch beschriftet, macht sie Fehler.' },
+  { id:'e3-train', type:'train', prompt:'Experiment: Trainiere die Katzen-KI!' },
+  { id:'e3-order', type:'order', prompt:'Wie lernt eine Bild-KI? Bringe die Schritte in die richtige Reihenfolge.', items:[
+    'Viele Fotos sammeln.',
+    'Menschen beschriften jedes Foto, zum Beispiel mit „Katze“ oder „Hund“.',
+    'Die KI sucht in den Fotos nach Mustern.',
+    'Die KI wird mit neuen Fotos getestet, die sie noch nie gesehen hat.',
+    'Die KI erkennt neue Bilder und sagt dazu, wie sicher sie ist.'
+  ]}
+]},
+{ id:'e4', level:'expert', icon:'🧠', title:'Experten-Rätsel', min:6, steps:[
+  { id:'e4-info', type:'info', title:'Dein Merkzettel',
+    body:`<ul class="memo">
+      <li>💬 <b>Sprachmodelle (LLMs)</b> sagen Wort für Wort das wahrscheinlichste nächste Wort voraus.</li>
+      <li>🖼️ <b>Bild-KIs</b> sehen Pixel als Zahlen und suchen darin nach Mustern.</li>
+      <li>📚 Beide lernen aus <b>Trainingsdaten</b> – je vielfältiger und richtiger beschriftet, desto besser.</li>
+      <li>⚠️ Eine KI kann <b>halluzinieren</b>, also Dinge erfinden, und Fehler machen.</li>
+      <li>🔒 <b>Persönliche Daten</b> gehören nicht in einen Chatbot.</li>
+    </ul>`,
+    merke:'Lies dir den Merkzettel gut durch. Danach kommen die zwei schwersten Aufgaben!' },
+  { id:'e4-gap', type:'gap', prompt:'Experten-Lückentext: Achtung, es gibt <b>mehr Wörter als Lücken</b>!',
+    text:'Ein großes Sprachmodell heißt auf Englisch {LLM}. Es wurde mit riesigen Mengen {Text} trainiert. Wenn ein Chatbot etwas erfindet, das nicht stimmt, nennt man das {Halluzinieren}. Eine Bild-KI erkennt Dinge an ihren {Mustern}. Damit sie gut funktioniert, braucht sie viele verschiedene und richtig {beschriftete} Bilder. Meine {Adresse} gebe ich nie in einen Chatbot ein.',
+    extra:['Träumen','Gefühlen','Lieblingsfarbe'] },
+  { id:'e4-riddle', type:'riddle', prompt:'Löse das Rätsel! Die <b>gelben Kästchen</b> ergeben von oben nach unten das Lösungswort.',
+    rows:[
+      {a:'PIXEL', k:0, clue:'Winziger Farbpunkt – aus ganz vielen davon besteht ein Bild.'},
+      {a:'LERNEN', k:2, clue:'Das macht eine KI beim Training mit vielen Beispielen.'},
+      {a:'GEFÜHLE', k:3, clue:'Die hat eine KI nicht – auch wenn sie freundlich schreibt.'},
+      {a:'FEHLER', k:0, clue:'Die macht auch eine KI manchmal.'},
+      {a:'DATEN', k:3, clue:'Trainings… sind die Beispiele, aus denen eine KI lernt.'},
+      {a:'INTERNET', k:1, clue:'Von dort stammen viele Texte, mit denen Sprachmodelle trainiert werden.'}
+    ],
+    reveal:'KI-Antworten immer PRÜFEN! 🕵️' }
+]}
+];
+
+// ---------- Fortschritts-Logik ----------
+function stepComplete(s){ return s.type==='info' ? !!S.seen[s.id] : !!S.done[s.id]; }
+function stationDone(st){ return st.steps.every(stepComplete); }
+function levelDone(lvl){ return STATIONS.filter(s=>s.level===lvl).every(stationDone); }
+function stationUnlocked(st){
+  if (S.teacher) return true;
+  if (st.level==='expert' && !levelDone('basis')) return false;
+  const list = STATIONS.filter(s=>s.level===st.level); const i = list.indexOf(st);
+  return i===0 || stationDone(list[i-1]);
+}
+function stepReachable(st, j){ if (S.teacher) return true; for (let k=0;k<j;k++) if (!stepComplete(st.steps[k])) return false; return true; }
+function gradedSteps(st){ return st.steps.filter(s=>s.type!=='info'); }
+function stationStars(st){ return gradedSteps(st).reduce((a,s)=>a+(S.stars[s.id]||0),0); }
+function stationMax(st){ return gradedSteps(st).length*3; }
+function totalStars(){ return STATIONS.reduce((a,st)=>a+stationStars(st),0); }
+function maxStars(){ return STATIONS.reduce((a,st)=>a+stationMax(st),0); }
+
+// =========================================================
+//  AUFGABEN-TYPEN
+// =========================================================
+const TASKS = {};
+
+// ---- Lesen ----
+function renderInfo(step, el){
+  el.append(
+    h('div',{class:'info-grid'+(step.visual?'':' single')},
+      h('div',{class:'info-text', html:step.body}),
+      step.visual ? h('div',{class:'info-visual', html:step.visual}) : null),
+    step.merke ? h('div',{class:'merke'}, h('span',{class:'merke-tag'},'📌 Merke'), h('p',{html:step.merke})) : null
+  );
+}
+
+// ---- Ankreuzen ----
+TASKS.multi = (step, el) => {
+  let locked = false; const sel = new Set();
+  const grid = h('div',{class:'opt-grid'});
+  const cards = step.options.map((o,i)=>{
+    const c = h('button',{class:'opt', type:'button'},
+      h('span',{class:'box'}), h('span',{class:'opt-icon ei'}, o.icon||''), h('span',{class:'opt-text'}, o.text), h('span',{class:'why'}, o.why||''));
+    c.addEventListener('click',()=>{ if(locked) return; sel.has(i)?sel.delete(i):sel.add(i); c.classList.toggle('on', sel.has(i)); c.classList.remove('good','bad'); });
+    grid.append(c); return c;
+  });
+  el.append(grid);
+  return {
+    check(){
+      if (!sel.size) return {incomplete:'Kreuze mindestens eine Antwort an.'};
+      let wrongSel=0, missing=0;
+      step.options.forEach((o,i)=>{ const s=sel.has(i); cards[i].classList.remove('good','bad');
+        if (s && o.correct) cards[i].classList.add('good');
+        else if (s && !o.correct){ cards[i].classList.add('bad'); wrongSel++; }
+        else if (!s && o.correct) missing++; });
+      const parts=[];
+      if (wrongSel) parts.push(wrongSel===1 ? 'Ein Kreuz ist falsch (rot).' : `${wrongSel} Kreuze sind falsch (rot).`);
+      if (missing) parts.push(missing===1 ? 'Es fehlt noch eine richtige Antwort.' : `Es fehlen noch ${missing} richtige Antworten.`);
+      return {ok:!wrongSel && !missing, msg:parts.join(' ')};
+    },
+    showSolution(){ step.options.forEach((o,i)=>{ o.correct?sel.add(i):sel.delete(i); cards[i].classList.toggle('on',o.correct); cards[i].classList.remove('bad','good'); if(o.correct) cards[i].classList.add('good'); }); },
+    lock(){ locked=true; el.classList.add('locked'); el.querySelectorAll('.why').forEach(w=>w.classList.add('show')); }
+  };
+};
+
+// ---- Richtig / Falsch ----
+TASKS.truefalse = (step, el) => {
+  let locked = false; const ans = step.items.map(()=>null);
+  const rows = step.items.map((it,i)=>{
+    const bT = h('button',{class:'tf-btn t',type:'button'},'✔ Richtig');
+    const bF = h('button',{class:'tf-btn f',type:'button'},'✘ Falsch');
+    const row = h('div',{class:'tf-row'}, h('span',{class:'tf-num'}, i+1), h('div',{class:'tf-text'}, it.text, h('span',{class:'why'}, it.why ? '→ '+it.why : '')), h('div',{class:'tf-btns'}, bT, bF));
+    const set = (v)=>{ ans[i]=v; bT.classList.toggle('on', v===true); bF.classList.toggle('on', v===false); row.classList.remove('good','bad'); };
+    bT.addEventListener('click',()=>{ if(!locked) set(true); });
+    bF.addEventListener('click',()=>{ if(!locked) set(false); });
+    return {row,set};
+  });
+  el.append(h('div',{class:'tf-list'}, rows.map(r=>r.row)));
+  return {
+    check(){
+      if (ans.some(a=>a===null)) return {incomplete:'Beantworte zuerst alle Sätze.'};
+      let wrong=0;
+      step.items.forEach((it,i)=>{ const ok = ans[i]===it.answer; rows[i].row.classList.toggle('good',ok); rows[i].row.classList.toggle('bad',!ok); if(!ok) wrong++; });
+      return {ok:!wrong, msg: wrong===1 ? 'Eine Antwort ist noch falsch (rot).' : `${wrong} Antworten sind noch falsch (rot).`};
+    },
+    showSolution(){ step.items.forEach((it,i)=>{ rows[i].set(it.answer); rows[i].row.classList.add('good'); }); },
+    lock(){ locked=true; el.classList.add('locked'); el.querySelectorAll('.why').forEach(w=>w.classList.add('show')); }
+  };
+};
+
+// ---- Lückentext ----
+TASKS.gap = (step, el) => {
+  let locked=false, selChip=null;
+  const textEl = h('p',{class:'gap-text'}); const gaps=[];
+  step.text.split(/\{([^}]+)\}/).forEach((p,i)=>{
+    if (i%2===0) textEl.append(p);
+    else { const g=h('span',{class:'gap', role:'button', tabindex:'0'}); g.dataset.answer=p; g._chip=null; gaps.push(g); textEl.append(g); }
+  });
+  const bank = h('div',{class:'bank'});
+  const chips = shuffle([...gaps.map(g=>g.dataset.answer), ...(step.extra||[])]).map(w=>{
+    const c = h('button',{class:'chip', type:'button'}, w); c.dataset.word=w; bank.append(c); return c; });
+  el.append(h('div',{class:'bank-label'},'Wörter:'), bank, textEl);
+  function deselect(){ if(selChip) selChip.classList.remove('sel'); selChip=null; }
+  function unplace(g){ if(!g._chip) return; g._chip.classList.remove('used'); g._chip=null; g.textContent=''; g.classList.remove('filled','good','bad'); }
+  function place(chip, g){ gaps.forEach(x=>{ if(x._chip===chip) unplace(x); }); unplace(g); g._chip=chip; g.textContent=chip.dataset.word; g.classList.add('filled'); chip.classList.add('used'); deselect(); }
+  const hl = t=>{ const tg = t && t.closest ? t.closest('.gap') : null; gaps.forEach(x=>x.classList.toggle('over', x===tg)); bank.classList.toggle('over', !!t && bank.contains(t)); };
+  chips.forEach(c=>{
+    c.addEventListener('click',()=>{ if(locked||c.classList.contains('used')) return; if(selChip===c){ deselect(); return; } deselect(); selChip=c; c.classList.add('sel'); });
+    enableDrag(c, {canDrag:()=>!locked && !c.classList.contains('used'), start:deselect, over:hl,
+      drop:t=>{ const g = t && t.closest ? t.closest('.gap') : null; if (g && gaps.includes(g)) place(c,g); }});
+  });
+  gaps.forEach(g=>{
+    g.addEventListener('click',()=>{ if(locked) return; if(selChip) place(selChip,g); else unplace(g); });
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); g.click(); } });
+    enableDrag(g, {canDrag:()=>!locked && !!g._chip, start:deselect, over:hl,
+      drop:t=>{ const chip=g._chip; const tg = t && t.closest ? t.closest('.gap') : null;
+        if (tg && gaps.includes(tg) && tg!==g) place(chip,tg); else if (t && bank.contains(t)) unplace(g); }});
+  });
+  return {
+    check(){
+      if (gaps.some(g=>!g._chip)) return {incomplete:'Fülle zuerst alle Lücken.'};
+      let wrong=0;
+      gaps.forEach(g=>{ const ok=g._chip.dataset.word===g.dataset.answer; g.classList.toggle('good',ok); g.classList.toggle('bad',!ok); if(!ok) wrong++; });
+      return {ok:!wrong, msg: wrong===1 ? 'Ein Wort steht in der falschen Lücke (rot).' : `${wrong} Wörter stehen in der falschen Lücke (rot).`};
+    },
+    showSolution(){ gaps.forEach(g=>unplace(g)); gaps.forEach(g=>{ const c=chips.find(c=>c.dataset.word===g.dataset.answer); place(c,g); g.classList.add('good'); }); },
+    lock(){ locked=true; deselect(); el.classList.add('locked'); }
+  };
+};
+
+// ---- Zuordnen ----
+TASKS.sortinto = (step, el) => {
+  let locked=false, sel=null;
+  const pool = h('div',{class:'pool'});
+  const cards = shuffle(step.items).map(it=>{ const c=h('button',{class:'card-item', type:'button'}, it.text); c._b=it.b; c._at=null; pool.append(c); return c; });
+  const zones = step.buckets.map(b=>{ const z=h('div',{class:'bucket'}, h('div',{class:'bucket-head'}, h('span',{class:'ei'},b.icon),' ',b.label), h('div',{class:'bucket-body'})); z._id=b.id; return z; });
+  el.append(h('div',{class:'pool-label'},'Karten:'), pool, h('div',{class:'buckets'}, zones));
+  function desel(){ if(sel) sel.classList.remove('sel'); sel=null; zones.forEach(z=>z.classList.remove('armed')); pool.classList.remove('armed'); }
+  function moveTo(c, zone){ (zone ? zone.querySelector('.bucket-body') : pool).append(c); c._at = zone ? zone._id : null; c.classList.remove('good','bad'); desel(); }
+  cards.forEach(c=>{
+    c.addEventListener('click',e=>{ e.stopPropagation(); if(locked) return; if(sel===c){ desel(); return; }
+      if (sel && sel._at!==c._at){ moveTo(sel, c._at ? zones.find(z=>z._id===c._at) : null); return; }
+      desel(); sel=c; c.classList.add('sel'); zones.forEach(z=>{ if(z._id!==c._at) z.classList.add('armed'); }); if(c._at) pool.classList.add('armed'); });
+    enableDrag(c, {canDrag:()=>!locked, start:desel,
+      over:t=>{ [...zones,pool].forEach(z=>z.classList.toggle('over', !!t && z.contains(t))); },
+      drop:t=>{ if(!t) return; const z=zones.find(z=>z.contains(t)); if (z) moveTo(c,z); else if (pool.contains(t)) moveTo(c,null); }});
+  });
+  [...zones, pool].forEach(z=>{
+    const isPool = z===pool;
+    z.addEventListener('click',()=>{ if(locked||!sel) return; moveTo(sel, isPool?null:z); });
+  });
+  return {
+    check(){
+      if (cards.some(c=>!c._at)) return {incomplete:'Ordne zuerst alle Karten zu.'};
+      let wrong=0;
+      cards.forEach(c=>{ const ok=c._at===c._b; c.classList.toggle('good',ok); c.classList.toggle('bad',!ok); if(!ok) wrong++; });
+      return {ok:!wrong, msg: wrong===1 ? 'Eine Karte liegt im falschen Korb (rot).' : `${wrong} Karten liegen im falschen Korb (rot).`};
+    },
+    showSolution(){ cards.forEach(c=>{ moveTo(c, zones.find(z=>z._id===c._b)); c.classList.add('good'); }); },
+    lock(){ locked=true; desel(); el.classList.add('locked'); }
+  };
+};
+
+// ---- Verbinden ----
+TASKS.connect = (step, el, api) => {
+  let locked=false, active=null, marks=null, temp=null, down=null; const links=new Map();
+  let order = shuffle(step.pairs.map((_,i)=>i)); if (order.every((v,i)=>v===i)) order.reverse();
+  const box = h('div',{class:'cn'}); const svg = document.createElementNS(NS,'svg'); svg.setAttribute('class','cn-svg');
+  const colL = h('div',{class:'cn-col'}), colR = h('div',{class:'cn-col'});
+  const L = step.pairs.map((p,i)=>{ const it=h('div',{class:'cn-item left', tabindex:'0', role:'button'}, h('span',{class:'cn-label'},p.left), h('span',{class:'dot'})); it._s='L'; it._i=i; colL.append(it); return it; });
+  const R = []; order.forEach(i=>{ const it=h('div',{class:'cn-item right', tabindex:'0', role:'button'}, h('span',{class:'dot'}), h('span',{class:'cn-label'},step.pairs[i].right)); it._s='R'; it._i=i; R[i]=it; colR.append(it); });
+  box.append(svg, colL, h('div'), colR);
+  const clr = h('button',{class:'btn ghost small', type:'button'},'↺ Alle Linien löschen');
+  clr.addEventListener('click',()=>{ if(locked) return; links.clear(); marks=null; active=null; clearMarks(); draw(); });
+  el.append(box, h('div',{class:'cn-tools'}, clr));
+  function pt(it){ const d=it.querySelector('.dot').getBoundingClientRect(), b=box.getBoundingClientRect(); return {x:d.left+d.width/2-b.left, y:d.top+d.height/2-b.top}; }
+  function line(a,b,col,dash){ const ln=document.createElementNS(NS,'line'); ln.setAttribute('x1',a.x); ln.setAttribute('y1',a.y); ln.setAttribute('x2',b.x); ln.setAttribute('y2',b.y); ln.setAttribute('stroke',col); ln.setAttribute('stroke-width','4'); ln.setAttribute('stroke-linecap','round'); if(dash) ln.setAttribute('stroke-dasharray','8 8'); svg.append(ln); }
+  function draw(){
+    const b=box.getBoundingClientRect(); svg.setAttribute('width',b.width); svg.setAttribute('height',b.height); svg.innerHTML='';
+    links.forEach((r,l)=>{ const col = marks ? (marks.get(l) ? '#1F9D6B' : '#D9412B') : LINE_COLORS[l%LINE_COLORS.length]; line(pt(L[l]), pt(R[r]), col); });
+    if (temp) line(pt(temp.from), {x:temp.x,y:temp.y}, '#1E2A44', true);
+    const linkedR = new Set(links.values());
+    L.forEach((it,i)=>{ it.classList.toggle('linked',links.has(i)); it.classList.toggle('active',active===it); });
+    R.forEach((it,i)=>{ it.classList.toggle('linked',linkedR.has(i)); it.classList.toggle('active',active===it); });
+  }
+  function clearMarks(){ [...L,...R].forEach(x=>x.classList.remove('good','bad')); }
+  function link(a,b){ const l=a._s==='L'?a._i:b._i, r=a._s==='R'?a._i:b._i; for (const [k,v] of [...links]) if (v===r) links.delete(k); links.set(l,r); active=null; marks=null; clearMarks(); draw(); }
+  function clickItem(it){ if(locked) return; if(active && active._s!==it._s){ link(active,it); return; } active = active===it ? null : it; draw(); }
+  [...L,...R].forEach(it=>{
+    it.addEventListener('pointerdown',e=>{ if(locked||e.button!==0) return; e.preventDefault(); down={it, x:e.clientX, y:e.clientY, moved:false}; });
+    it.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); clickItem(it); } });
+  });
+  const mv = e=>{ if(!down) return; if(!down.moved && Math.hypot(e.clientX-down.x, e.clientY-down.y)>8) down.moved=true; if(down.moved){ const b=box.getBoundingClientRect(); temp={from:down.it, x:e.clientX-b.left, y:e.clientY-b.top}; draw(); } };
+  const up = e=>{ if(!down) return; const d=down; down=null; temp=null;
+    if (d.moved){ const t=document.elementFromPoint(e.clientX,e.clientY); const it=t && t.closest ? t.closest('.cn-item') : null; if (it && box.contains(it) && it._s!==d.it._s) link(d.it,it); else draw(); }
+    else clickItem(d.it); };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+  const ro = new ResizeObserver(()=>draw()); ro.observe(box); window.addEventListener('resize',draw);
+  api.onCleanup(()=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); ro.disconnect(); window.removeEventListener('resize',draw); });
+  requestAnimationFrame(draw); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  return {
+    check(){
+      if (links.size < step.pairs.length) return {incomplete:'Verbinde zuerst jedes Wort mit einer Erklärung.'};
+      marks = new Map(); let wrong=0; clearMarks();
+      links.forEach((r,l)=>{ const ok=r===l; marks.set(l,ok); L[l].classList.add(ok?'good':'bad'); R[r].classList.add(ok?'good':'bad'); if(!ok) wrong++; });
+      draw();
+      return {ok:!wrong, msg: wrong===1 ? 'Eine Linie ist noch falsch (rot).' : `${wrong} Linien sind noch falsch (rot).`};
+    },
+    showSolution(){ links.clear(); step.pairs.forEach((_,i)=>links.set(i,i)); marks=new Map(step.pairs.map((_,i)=>[i,true])); clearMarks(); [...L,...R].forEach(x=>x.classList.add('good')); draw(); },
+    lock(){ locked=true; active=null; el.classList.add('locked'); clr.disabled=true; draw(); }
+  };
+};
+
+// ---- Suchsel ----
+TASKS.wordsearch = (step, el, api) => {
+  const N=step.size, rng=mulberry32(step.seed);
+  const G = Array.from({length:N},()=>Array(N).fill('')); const placed={};
+  [...step.words].sort((a,b)=>b.length-a.length).forEach(w=>{
+    for (let t=0;t<1000;t++){
+      const dir = rng()<0.5 ? 'H' : 'V';
+      const r = Math.floor(rng()*(dir==='V' ? N-w.length+1 : N)), c = Math.floor(rng()*(dir==='H' ? N-w.length+1 : N));
+      let ok=true;
+      for (let k=0;k<w.length;k++){ const rr=r+(dir==='V'?k:0), cc=c+(dir==='H'?k:0); if (G[rr][cc] && G[rr][cc]!==w[k]){ ok=false; break; } }
+      if (ok){ for (let k=0;k<w.length;k++){ const rr=r+(dir==='V'?k:0), cc=c+(dir==='H'?k:0); G[rr][cc]=w[k]; } placed[w]={r,c,dir}; break; }
+    }
+  });
+  const AL='ABCDEFGHIKLMNOPRSTUVWZ';
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) if(!G[r][c]) G[r][c]=AL[Math.floor(rng()*AL.length)];
+  const gridEl = h('div',{class:'ws-grid', style:`grid-template-columns:repeat(${N}, var(--ws))`}); const CE=[];
+  for (let r=0;r<N;r++){ CE[r]=[]; for (let c=0;c<N;c++){ const ce=h('div',{class:'ws-cell'},G[r][c]); ce._r=r; ce._c=c; CE[r][c]=ce; gridEl.append(ce); } }
+  const wordEls={}; const list=h('ul',{class:'ws-words'}); step.words.forEach(w=>{ const li=h('li',{},w); wordEls[w]=li; list.append(li); });
+  const status=h('div',{class:'ws-status'});
+  el.append(h('div',{class:'ws'}, gridEl, h('div',{class:'ws-side'}, h('div',{class:'ws-side-title'},'Diese Wörter sind versteckt:'), list, status)));
+  const found=new Set(); let dragging=false, start=null, hover=null, moved=false, anchor=null, done=!!S.done[step.id];
+  function lineCells(a,b){ if(!(a._r===b._r || a._c===b._c)) return null; const dr=Math.sign(b._r-a._r), dc=Math.sign(b._c-a._c); const len=Math.max(Math.abs(b._r-a._r),Math.abs(b._c-a._c)); const out=[]; for(let k=0;k<=len;k++) out.push(CE[a._r+dr*k][a._c+dc*k]); return out; }
+  function clearSel(){ gridEl.querySelectorAll('.sel,.anchor').forEach(x=>x.classList.remove('sel','anchor')); }
+  function showSel(cs){ gridEl.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); cs.forEach(x=>x.classList.add('sel')); }
+  function setStatus(){ status.textContent = `${found.size} von ${step.words.length} Wörtern gefunden`; }
+  function markFound(w, cs){ found.add(w); const col=FOUND_COLORS[step.words.indexOf(w)%FOUND_COLORS.length]; cs.forEach(x=>{ x.classList.add('found'); x.style.background=col; }); wordEls[w].classList.add('found'); wordEls[w].style.setProperty('--wc',col); setStatus();
+    if (found.size===step.words.length && !done){ done=true; api.complete(3,'Super, du hast alle Wörter gefunden!'); } }
+  function attempt(cs){ clearSel(); if(!cs || cs.length<2) return; const s=cs.map(x=>x.textContent).join(''); const rev=[...s].reverse().join('');
+    const w = step.words.find(w=>!found.has(w) && (w===s || w===rev));
+    if (w) markFound(w, cs); else cs.forEach(x=>{ x.classList.remove('miss'); void x.offsetWidth; x.classList.add('miss'); }); }
+  gridEl.addEventListener('mousedown',e=>{ const ce=e.target.closest('.ws-cell'); if(!ce || done || e.button!==0) return; e.preventDefault(); dragging=true; start=ce; hover=ce; moved=false; showSel([ce]); if(anchor) anchor.classList.add('anchor'); });
+  gridEl.addEventListener('mouseover',e=>{ if(!dragging) return; const ce=e.target.closest('.ws-cell'); if(!ce) return; hover=ce; if(ce!==start) moved=true; showSel(lineCells(start,ce) || [start]); });
+  const up = ()=>{ if(!dragging) return; dragging=false;
+    if (moved){ anchor=null; attempt(lineCells(start,hover)); return; }
+    if (anchor && anchor!==start){ const a=anchor; anchor=null; attempt(lineCells(a,start)); }
+    else if (anchor===start){ anchor=null; clearSel(); }
+    else { anchor=start; clearSel(); start.classList.add('anchor'); } };
+  document.addEventListener('mouseup',up); api.onCleanup(()=>document.removeEventListener('mouseup',up));
+  setStatus();
+  if (done) step.words.forEach(w=>{ const p=placed[w]; if(!p) return; const cs=[]; for(let k=0;k<w.length;k++) cs.push(CE[p.r+(p.dir==='V'?k:0)][p.c+(p.dir==='H'?k:0)]); markFound(w,cs); });
+};
+
+// ---- Reihenfolge sortieren ----
+TASKS.order = (step, el) => {
+  let locked=false, marks=null;
+  let order = shuffle(step.items.map((_,i)=>i)); if (order.every((v,i)=>v===i)) order.reverse();
+  const list = h('ol',{class:'order-list'}); el.append(list);
+  function move(from,to){ if(locked || to<0 || to>=order.length || from===to){ render(); return; } const [x]=order.splice(from,1); order.splice(to,0,x); marks=null; render(); }
+  function dropInfo(t, ev){ const target = t && t.closest ? t.closest('.order-item') : null; if (!target || !list.contains(target)) return null; const r=target.getBoundingClientRect(); return {target, pos:[...list.children].indexOf(target), after: ev.clientY > r.top + r.height/2}; }
+  function clearMarks(){ list.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after')); }
+  function render(){
+    list.innerHTML='';
+    order.forEach((itemIdx,pos)=>{
+      const li = h('li',{class:'order-item'+(marks ? (marks[pos]?' good':' bad') : '')},
+        h('span',{class:'grip'},'⠿'), h('span',{class:'order-num'},pos+1), h('span',{class:'order-text'},step.items[itemIdx]),
+        h('span',{class:'order-arrows'},
+          h('button',{class:'arrow',type:'button',title:'nach oben',disabled:(locked||pos===0)?true:null, onclick:()=>move(pos,pos-1)},'▲'),
+          h('button',{class:'arrow',type:'button',title:'nach unten',disabled:(locked||pos===order.length-1)?true:null, onclick:()=>move(pos,pos+1)},'▼')));
+      enableDrag(li, {ignore:'.arrow', canDrag:()=>!locked,
+        over:(t,ev)=>{ clearMarks(); const d=t&&dropInfo(t,ev); if (d && d.target!==li) d.target.classList.add(d.after?'drop-after':'drop-before'); },
+        drop:(t,ev)=>{ const d=dropInfo(t,ev); if (!d || d.target===li) return; let to=d.pos+(d.after?1:0); if (pos<to) to--; move(pos,to); }});
+      list.append(li);
+    });
+  }
+  render();
+  return {
+    check(){ marks=order.map((v,i)=>v===i); render(); const wrong=marks.filter(m=>!m).length; return {ok:!wrong, msg: wrong===1 ? 'Eine Karte steht noch an der falschen Stelle (rot).' : `${wrong} Karten stehen noch an der falschen Stelle (rot).`}; },
+    showSolution(){ order=step.items.map((_,i)=>i); marks=order.map(()=>true); render(); },
+    lock(){ locked=true; el.classList.add('locked'); render(); }
+  };
+};
+
+// ---- Faktencheck ----
+TASKS.factcheck = (step, el) => {
+  let locked=false; const sel=new Set();
+  const spans = step.sentences.map((s,i)=>{ const sp=h('span',{class:'fc-s', role:'button', tabindex:'0'}, s.t);
+    const toggle=()=>{ if(locked) return; sel.has(i)?sel.delete(i):sel.add(i); sp.classList.toggle('on',sel.has(i)); sp.classList.remove('good','bad'); };
+    sp.addEventListener('click',toggle); sp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+    return sp; });
+  const fixes = h('div',{class:'fc-fixes'});
+  el.append(h('div',{class:'chat'},
+    h('div',{class:'bubble you'}, h('div',{class:'bubble-who'},'🧒 Du'), step.question),
+    h('div',{class:'bubble bot big'}, h('div',{class:'bubble-who'},'🤖 Chatbot'), spans.flatMap(s=>[s,' ']))), fixes);
+  return {
+    check(){
+      if (!sel.size) return {incomplete:'Klicke die Sätze an, die falsch sind.'};
+      const need = step.sentences.filter(s=>s.wrong).length; let wrongPick=0, found=0;
+      step.sentences.forEach((s,i)=>{ spans[i].classList.remove('good','bad'); if(sel.has(i)){ if(s.wrong){ spans[i].classList.add('good'); found++; } else { spans[i].classList.add('bad'); wrongPick++; } } });
+      const parts=[];
+      if (wrongPick) parts.push(wrongPick===1 ? 'Ein Satz, den du markiert hast, stimmt eigentlich (rot umrandet).' : 'Einige Sätze, die du markiert hast, stimmen eigentlich (rot umrandet).');
+      if (found<need) parts.push(`Du hast ${found} von ${need} falschen Sätzen gefunden.`);
+      return {ok:!wrongPick && found===need, msg:parts.join(' ')};
+    },
+    showSolution(){ step.sentences.forEach((s,i)=>{ s.wrong?sel.add(i):sel.delete(i); spans[i].classList.toggle('on',!!s.wrong); spans[i].classList.toggle('good',!!s.wrong); spans[i].classList.remove('bad'); }); },
+    lock(){ locked=true; el.classList.add('locked'); fixes.innerHTML=''; fixes.append(h('h4',{},'✅ So ist es richtig:'), ...step.sentences.filter(s=>s.wrong).map(s=>h('p',{}, h('s',{},s.t), h('br'), s.fix))); }
+  };
+};
+
+// ---- Rätsel mit Lösungswort ----
+TASKS.riddle = (step, el) => {
+  let locked=false;
+  const maxK = Math.max(...step.rows.map(r=>r.k));
+  const cols = Math.max(...step.rows.map(r=>maxK-r.k+[...r.a].length));
+  const gridEl = h('div',{class:'rd-grid'});
+  const solBoxes = step.rows.map(()=>h('span',{}));
+  const rows = step.rows.map((row,ri)=>{
+    const off=maxK-row.k; const letters=[...row.a];
+    const cells=h('div',{class:'rd-cells', style:`grid-template-columns:repeat(${cols}, var(--cell))`});
+    const inputs=[];
+    for (let c=0;c<cols;c++){
+      if (c<off || c>=off+letters.length){ cells.append(h('span',{})); continue; }
+      const k=c-off;
+      const inp=h('input',{class:'rd-cell'+(k===row.k?' sol':''), maxlength:'2', autocomplete:'off', spellcheck:'false', 'aria-label':`Wort ${ri+1}, Buchstabe ${k+1}`});
+      inputs.push(inp); cells.append(inp);
+    }
+    const rowEl=h('div',{class:'rd-row'}, h('span',{class:'rd-num'},ri+1), cells);
+    inputs.forEach((inp,k)=>{
+      inp.addEventListener('input',()=>{ if(locked) return; const v=inp.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g,''); inp.value=v.slice(-1); rowEl.classList.remove('good','bad'); if(k===row.k) solBoxes[ri].textContent=inp.value; if(inp.value && inputs[k+1]) inputs[k+1].focus(); });
+      inp.addEventListener('keydown',e=>{
+        if (e.key==='Backspace' && !inp.value && inputs[k-1]){ e.preventDefault(); inputs[k-1].focus(); inputs[k-1].value=''; if(k-1===row.k) solBoxes[ri].textContent=''; }
+        else if (e.key==='ArrowRight' && inputs[k+1]) inputs[k+1].focus();
+        else if (e.key==='ArrowLeft' && inputs[k-1]) inputs[k-1].focus();
+        else if ((e.key==='ArrowDown'||e.key==='Enter') && rows[ri+1]) rows[ri+1].inputs[0].focus();
+        else if (e.key==='ArrowUp' && rows[ri-1]) rows[ri-1].inputs[0].focus();
+      });
+      inp.addEventListener('focus',()=>inp.select());
+    });
+    gridEl.append(rowEl);
+    return {rowEl, inputs, letters, row, ri};
+  });
+  const clues = h('ol',{class:'rd-clues'}, step.rows.map(r=>h('li',{}, r.clue, ' ', h('small',{},`(${[...r.a].length} Buchstaben)`))));
+  const reveal = h('div',{class:'rd-reveal', hidden:true}, step.reveal);
+  el.append(h('div',{class:'rd'}, gridEl, clues), h('div',{class:'rd-sol'}, h('b',{},'Lösungswort:'), h('div',{class:'rd-sol-boxes'}, solBoxes)), reveal);
+  const norm = (t,exp)=> (exp==='Ü' && t==='U') ? 'Ü' : t;
+  return {
+    check(){
+      if (rows.every(r=>r.inputs.every(i=>!i.value))) return {incomplete:'Trage zuerst Buchstaben ein.'};
+      let wrong=0, empty=0;
+      rows.forEach(r=>{ r.rowEl.classList.remove('good','bad');
+        if (r.inputs.some(i=>!i.value)){ empty++; return; }
+        const ok = r.inputs.every((inp,k)=>norm(inp.value, r.letters[k])===r.letters[k]);
+        if (ok){ r.inputs.forEach((inp,k)=>{ inp.value=r.letters[k]; }); solBoxes[r.ri].textContent=r.letters[r.row.k]; }
+        r.rowEl.classList.add(ok?'good':'bad'); if(!ok) wrong++; });
+      const parts=[]; if (wrong) parts.push(wrong===1 ? 'Ein Wort ist noch falsch (rot).' : `${wrong} Wörter sind noch falsch (rot).`); if (empty) parts.push(empty===1 ? 'Ein Wort fehlt noch.' : `${empty} Wörter fehlen noch.`);
+      return {ok:!wrong && !empty, msg:parts.join(' ')};
+    },
+    showSolution(){ rows.forEach(r=>{ r.inputs.forEach((inp,k)=>{ inp.value=r.letters[k]; }); solBoxes[r.ri].textContent=r.letters[r.row.k]; r.rowEl.classList.remove('bad'); r.rowEl.classList.add('good'); }); },
+    lock(){ locked=true; rows.forEach(r=>r.inputs.forEach(i=>i.readOnly=true)); reveal.hidden=false; }
+  };
+};
+
+// ---- Experiment: Wort-Vorhersage ----
+TASKS.predict = (step, el, api) => {
+  let round=0, hits=0, replay=false;
+  const stage = h('div',{class:'pr-stage'}); el.append(stage);
+  function summary(){
+    return h('div',{class:'pr-summary'},
+      h('div',{class:'big-emoji ei'},'🧠'),
+      h('h3',{}, replay || !S.done[step.id] || hits ? `Du hast ${hits} von ${step.rounds.length} Mal wie ein Sprachmodell gewählt!` : 'Experiment geschafft!'),
+      h('p',{html:'Genau so arbeitet ein Chatbot: Er wählt Wort für Wort ein <b>wahrscheinliches</b> nächstes Wort. Das macht er blitzschnell – bei jeder Antwort hunderte Male.<br><b>Aber:</b> Ob der Satz am Ende <b>stimmt</b>, weiß er nicht!'}),
+      h('button',{class:'btn ghost small', type:'button', onclick:()=>{ replay=true; round=0; hits=0; show(); }},'🔁 Nochmal spielen'));
+  }
+  function show(){
+    const R = step.rounds[round]; stage.innerHTML='';
+    const blank = h('span',{class:'pr-blank'},'?');
+    const opts = h('div',{class:'pr-opts'}); const bars = h('div',{class:'pr-bars'});
+    stage.append(h('div',{class:'pr-head'}, `Satz ${round+1} von ${step.rounds.length}`), h('p',{class:'pr-q'},'Welches Wort würde ein Sprachmodell als Nächstes wählen? Klicke es an!'), h('div',{class:'pr-sentence'}, R.start+' ', blank, ' …'), opts, bars);
+    shuffle(R.options).forEach(([w])=>{ const b=h('button',{class:'btn ghost pr-opt', type:'button'}, w); b.addEventListener('click',()=>pick(w)); opts.append(b); });
+    function pick(w){
+      opts.querySelectorAll('button').forEach(b=>{ b.disabled=true; if(b.textContent===w) b.classList.add('picked'); });
+      const top = R.options.reduce((a,b)=>b[1]>a[1]?b:a); const hit = w===top[0]; if(hit) hits++;
+      blank.textContent = top[0]; blank.classList.add('filled');
+      bars.append(h('p',{class:'pr-bars-title'},'So oft kam das Wort in den Trainingstexten nach diesem Satzanfang:'));
+      R.options.slice().sort((a,b)=>b[1]-a[1]).forEach(([ww,p])=>{
+        const fill = h('i',{});
+        bars.append(h('div',{class:'pr-bar'+(ww===top[0]?' top':'')}, h('span',{class:'pr-word'}, ww, ww===w ? h('span',{class:'you-tag'},'  ← deine Wahl') : null), h('span',{class:'pr-track'}, fill), h('span',{class:'pr-pct'}, p<1 ? 'unter 1 %' : p+' %')));
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{ fill.style.width = Math.max(p,1.5)+'%'; }));
+      });
+      bars.append(h('div',{class:'pr-msg '+(hit?'good':'meh')}, hit ? '🎯 Genau! Das hätte das Sprachmodell auch gewählt.' : `🤔 Das Sprachmodell hätte „${top[0]}“ gewählt – dieses Wort kam in seinen Texten am häufigsten vor.`));
+      const last = round===step.rounds.length-1;
+      const nx = h('button',{class:'btn primary', type:'button'}, last ? 'Auswertung →' : 'Nächster Satz →');
+      nx.addEventListener('click',()=>{ if(!last){ round++; show(); } else { stage.innerHTML=''; stage.append(summary()); if(!S.done[step.id]) api.complete(3,'Experiment geschafft!'); } });
+      bars.append(nx);
+    }
+  }
+  if (S.done[step.id]) stage.append(summary()); else show();
+};
+
+// ---- Experiment: Malen nach Zahlen ----
+TASKS.pixel = (step, el, api) => {
+  const data = CAT_PIX.map(r=>[...r].map(Number)); const total = data.flat().filter(v=>v>0).length;
+  let painted=0, painting=false, quizShown=false, timer=null; const already=!!S.done[step.id];
+  el.append(h('p',{class:'tr-intro', html:'Der Computer bekommt nur <b>Zahlen</b>. Jede Zahl steht für eine Farbe. Male die Kästchen in der richtigen Farbe aus: Klicke sie an oder fahre mit <b>gedrückter Maustaste</b> darüber.'}));
+  const legend = h('div',{class:'px-legend'}, PIX_COLORS.map((col,n)=>h('span',{class:'px-key'}, h('b',{},String(n)), ' = ', h('i',{style:`background:${col}`}), ' ', PIX_NAMES[n])));
+  const grid = h('div',{class:'px-grid'}); const cells=[];
+  data.forEach(row=>row.forEach(v=>{ const c=h('div',{class:'px-cell'+(v===0?' zero':'')}, String(v)); c._v=v; c._p=false; cells.push(c); grid.append(c);
+    c.addEventListener('mousedown',e=>{ if(e.button!==0) return; e.preventDefault(); painting=true; paint(c); });
+    c.addEventListener('mouseenter',()=>{ if(painting) paint(c); }); }));
+  const up=()=>{ painting=false; }; document.addEventListener('mouseup',up);
+  api.onCleanup(()=>{ document.removeEventListener('mouseup',up); clearInterval(timer); });
+  const counter = h('div',{class:'px-counter'});
+  const autoBtn = h('button',{class:'btn ghost small', type:'button', hidden:true},'🖥️ Computer, mal du den Rest!');
+  const viewBtn = h('button',{class:'btn ghost small', type:'button', hidden:true},'👁️ Zahlen ein/aus');
+  const quiz = h('div',{class:'px-quiz', hidden:true});
+  viewBtn.addEventListener('click',()=>grid.classList.toggle('numbers'));
+  autoBtn.addEventListener('click',()=>{ autoBtn.disabled=true; const rest=cells.filter(c=>c._v>0 && !c._p); let i=0; timer=setInterval(()=>{ for(let k=0;k<3 && i<rest.length;k++,i++) paint(rest[i]); if(i>=rest.length) clearInterval(timer); },35); });
+  el.append(h('div',{class:'px-layout'}, grid, h('div',{class:'px-side'}, legend, counter, h('div',{class:'px-btns'}, autoBtn, viewBtn), quiz)));
+  function paint(c){ if(c._p || c._v===0) return; c._p=true; c.style.background=PIX_COLORS[c._v]; c.classList.add('painted'); painted++; update(); }
+  function update(){ counter.innerHTML=`<b>${painted}</b> von ${total} Pixeln ausgemalt`; if(painted>=8 && painted<total && !already) autoBtn.hidden=false; if(painted===total){ autoBtn.hidden=true; viewBtn.hidden=false; showQuiz(); } }
+  function showQuiz(){
+    if (quizShown) return; quizShown=true; quiz.hidden=false;
+    const m = h('div',{});
+    const okText = 'Richtig – eine Katze! 🐱 Für den Computer war das Bild nur eine Liste aus Zahlen. Eine Bild-KI sucht in solchen Zahlen nach Mustern, zum Beispiel nach zwei Spitzen oben (Ohren).';
+    quiz.append(h('h3',{},'Was zeigt das Pixelbild?'));
+    if (already){ fbShow(m,'good',okText); quiz.append(m); return; }
+    const box = h('div',{class:'tr-opts'});
+    [['🐱 Eine Katze',true],['🏠 Ein Haus',false],['🚗 Ein Auto',false]].forEach(([t,ok])=>{
+      const b=h('button',{class:'btn ghost tr-opt', type:'button'}, t);
+      b.addEventListener('click',()=>{ if(ok){ box.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('right'); fbShow(m,'good',okText); api.complete(3,'Experiment geschafft!'); } else { b.classList.add('wrong'); b.disabled=true; fbShow(m,'bad','Schau nochmal genau hin: Ohren, Augen, Nase …'); } });
+      box.append(b); });
+    quiz.append(box, m);
+  }
+  if (already){ cells.forEach(c=>{ if(c._v>0){ c._p=true; c.style.background=PIX_COLORS[c._v]; c.classList.add('painted'); } }); painted=total; }
+  update();
+};
+
+// ---- Experiment: Katzen-KI trainieren ----
+TASKS.train = (step, el, api) => {
+  const base = [{k:'cat',c:'orange'},{k:'cat',c:'orange'},{k:'cat',c:'orange'}];
+  const pool = [{id:'p1',k:'cat',c:'black'},{id:'p2',k:'dog',c:'brown'},{id:'p3',k:'cat',c:'grey'},{id:'p4',k:'cat',c:'orange'},{id:'p5',k:'cat',c:'white'}];
+  const tests = [{k:'cat',c:'orange'},{k:'cat',c:'black'},{k:'cat',c:'grey'},{k:'cat',c:'white'},{k:'dog',c:'brown'}];
+  const added = new Set(); let phase=1; const already=!!S.done[step.id];
+  if (already){ ['p1','p3','p5'].forEach(id=>added.add(id)); phase=3; }
+  const trainBox=h('div',{class:'tr-panel'}), poolBox=h('div',{class:'tr-panel pool-panel', hidden:true}), testBox=h('div',{class:'tr-tests'}), qBox=h('div',{class:'tr-q', hidden:true}), msg=h('div',{class:'tr-msg'});
+  const testBtn = h('button',{class:'btn primary', type:'button'},'🧪 KI testen');
+  el.append(h('p',{class:'tr-intro', html:'Diese Katzen-KI soll auf Fotos erkennen, ob eine <b>Katze</b> zu sehen ist. Bisher hat sie nur mit <b>drei Bildern</b> gelernt.'}),
+    h('div',{class:'tr-layout'}, trainBox, poolBox), h('div',{class:'tr-actions'}, testBtn), testBox, qBox, msg);
+  function card(item, o={}){
+    const fig = h(o.button?'button':'div',{class:'tr-img'+(o.cls?' '+o.cls:''), type:o.button?'button':null, title:o.title||null, html: animal(item.k,item.c,76)+'<span class="tr-label">🏷️ Katze</span>'});
+    if (o.x) fig.append(h('span',{class:'tr-x'},'✕'));
+    if (o.onclick) fig.addEventListener('click',o.onclick);
+    return fig;
+  }
+  function drawTrain(){
+    trainBox.innerHTML='';
+    trainBox.append(h('div',{class:'tr-title'},`📚 Trainingsdaten der KI (${3+added.size} Bilder)`));
+    if (phase===2) trainBox.append(h('p',{class:'tr-small'},'Klicke ein hinzugefügtes Bild an, um es wieder zu entfernen.'));
+    const row=h('div',{class:'tr-row'}); base.forEach(b=>row.append(card(b)));
+    pool.filter(p=>added.has(p.id)).forEach(p=>row.append(card(p,{button:phase===2, x:phase===2, cls:'added', title:'Wieder entfernen', onclick: phase===2 ? ()=>{ added.delete(p.id); drawAll(); } : null})));
+    trainBox.append(row);
+  }
+  function drawPool(){
+    poolBox.innerHTML=''; poolBox.hidden = phase!==2; if (phase!==2) return;
+    poolBox.append(h('div',{class:'tr-title'},'➕ Diese Bilder kannst du zum Training hinzufügen'), h('p',{class:'tr-small'},'Klicke ein Bild an. Aber schau genau hin: Stimmt die Beschriftung?'));
+    const row=h('div',{class:'tr-row'});
+    pool.filter(p=>!added.has(p.id)).forEach(p=>row.append(card(p,{button:true, title:'Zum Training hinzufügen', onclick:()=>{ added.add(p.id); drawAll(); }})));
+    if (!row.children.length) row.append(h('p',{class:'tr-small'},'Alle Bilder sind schon im Training.'));
+    poolBox.append(row);
+  }
+  function drawAll(){ drawTrain(); drawPool(); testBox.innerHTML=''; if (phase===2) msg.innerHTML=''; }
+  function classify(t){
+    const tr=[...base, ...pool.filter(p=>added.has(p.id))];
+    const colors=new Set(tr.filter(x=>x.k==='cat').map(x=>x.c)); const dogIn=tr.some(x=>x.k==='dog');
+    let conf;
+    if (t.k==='cat') conf = colors.has(t.c) ? Math.min(97, 86+colors.size*2) - (dogIn?12:0) : ({orange:20,black:16,grey:31,white:24})[t.c];
+    else conf = dogIn ? 71 : 8;
+    const saysCat = conf>=50; return {conf, saysCat, correct: saysCat===(t.k==='cat')};
+  }
+  function runTest(){
+    testBox.innerHTML=''; testBox.append(h('div',{class:'tr-title'},'🧪 Test mit neuen Fotos, die die KI noch nie gesehen hat'));
+    const row=h('div',{class:'tr-row'}); let allOk=true; const missing=[]; let dogWrong=false;
+    tests.forEach((t,i)=>{ const r=classify(t);
+      if (!r.correct){ allOk=false; if(t.k==='cat') missing.push(COLOR_WORD[t.c]); else dogWrong=true; }
+      const c=h('div',{class:'tr-test '+(r.correct?'ok':'no')},
+        h('div',{html:animal(t.k,t.c,76)}), h('div',{class:'tr-says'},'KI sagt: ', h('b',{}, r.saysCat?'Katze':'keine Katze')),
+        h('div',{class:'tr-conf'}, h('i',{style:`width:${r.conf}%`})), h('div',{class:'tr-pct'},`Katze: ${r.conf} %`), h('div',{class:'tr-verdict'}, r.correct?'✅ richtig':'❌ falsch'));
+      c.style.animationDelay=(i*0.12)+'s'; row.append(c); });
+    testBox.append(row); return {allOk, missing, dogWrong};
+  }
+  function showQuestion(){
+    qBox.hidden=false; qBox.innerHTML='';
+    const box=h('div',{class:'tr-opts'}), qm=h('div',{});
+    qBox.append(h('h3',{},'❓ Warum erkennt die KI die anderen Katzen nicht?'), box, qm);
+    shuffle([['Sie hat beim Training nur orange Katzen gesehen.',true],['Schwarze, graue und weiße Katzen sind keine echten Katzen.',false],['Die KI hatte keine Lust.',false]]).forEach(([t,ok])=>{
+      const b=h('button',{class:'btn ghost tr-opt', type:'button'}, t);
+      b.addEventListener('click',()=>{
+        if (ok){ box.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('right');
+          fbShow(qm,'good','Genau! Die KI kennt nur, was in ihren Trainingsdaten vorkommt. <b>Jetzt bist du dran:</b> Verbessere oben die Trainingsdaten und teste die KI dann nochmal!');
+          phase=2; drawAll(); testBtn.hidden=false; testBtn.textContent='🧪 KI nochmal testen'; trainBox.scrollIntoView({behavior:'smooth',block:'start'}); }
+        else { b.classList.add('wrong'); b.disabled=true; fbShow(qm,'bad','Nein, das ist nicht der Grund. Versuch es nochmal!'); }
+      });
+      box.append(b); });
+  }
+  testBtn.addEventListener('click',()=>{
+    const r=runTest();
+    if (phase===1){ testBtn.hidden=true; fbShow(msg,'warn','🤔 Hm! Die KI erkennt nur die <b>orange</b> Katze. Die anderen Katzen hält sie für „keine Katze“.'); showQuestion(); }
+    else if (phase===2){
+      if (r.allOk){ phase=3; testBtn.hidden=true; qBox.hidden=true; drawTrain(); poolBox.hidden=true; fbShow(msg,'good','🎉 Perfekt! Deine KI erkennt jetzt alle Katzen – und hält den Hund nicht für eine Katze.'); api.complete(3,'Experiment geschafft! Eine KI braucht viele <b>verschiedene</b> und <b>richtig beschriftete</b> Beispiele.'); }
+      else { const parts=[];
+        if (r.dogWrong) parts.push('😮 Die KI hält den Hund jetzt für eine Katze! Ein Bild in deinen Trainingsdaten ist <b>falsch beschriftet</b>. Klicke es an, um es wieder zu entfernen.');
+        if (r.missing.length) parts.push(`Die KI erkennt ${listJoin(r.missing.map(m=>'die '+m))} Katze noch nicht. Welche Beispiele fehlen ihr?`);
+        if (added.has('p4') && added.size<=2) parts.push('Tipp: Noch eine orange Katze hilft kaum – die KI braucht <b>verschiedene</b> Beispiele!');
+        fbShow(msg,'bad',parts.join('<br>')); }
+    }
+  });
+  drawAll();
+  if (already){ testBtn.hidden=true; runTest(); fbShow(msg,'good','✅ Deine KI erkennt alle Katzen – dank vielfältiger und richtig beschrifteter Trainingsdaten.'); }
+};
+
+// =========================================================
+//  FOOTER FÜR AUFGABEN (Prüfen, Sterne, Lösung)
+// =========================================================
+function gradedFooter(step, card, task){
+  const fb = h('div',{class:'feedback'});
+  const checkBtn = h('button',{class:'btn primary', type:'button'},'✓ Prüfen');
+  const solBtn = h('button',{class:'btn ghost', type:'button', hidden:!S.teacher},'💡 Lösung zeigen');
+  card.append(fb, h('div',{class:'actions'}, checkBtn, solBtn));
+  let attempts=0;
+  if (S.done[step.id]){ task.showSolution(); task.lock(); checkBtn.hidden=true; solBtn.hidden=true; fbShow(fb,'good',`✓ Schon geschafft! Hier hast du ${starStr(S.stars[step.id]||0)} bekommen.`); return; }
+  function finish(n, viaSol){
+    task.lock(); checkBtn.hidden=true; solBtn.hidden=true;
+    S.done[step.id]=true; S.stars[step.id]=n; save(); updateHeader(true);
+    fbShow(fb,'good', viaSol ? `💡 Hier ist die Lösung – schau sie dir genau an! +${starStr(n)}` : `🎉 ${praise()} Alles richtig! +${starStr(n)}`);
+    stepCompleted();
+  }
+  checkBtn.addEventListener('click',()=>{
+    const r = task.check();
+    if (r.incomplete){ fbShow(fb,'warn','✋ '+r.incomplete); shakeEl(fb); return; }
+    attempts++;
+    if (r.ok) finish(attempts===1?3:attempts===2?2:1, false);
+    else { fbShow(fb,'bad',`❌ ${r.msg||'Noch nicht ganz.'} Versuch es nochmal!`+(attempts>=2?' Oder lass dir die Lösung zeigen.':'')); shakeEl(fb); if(attempts>=2) solBtn.hidden=false; }
+  });
+  solBtn.addEventListener('click',()=>{ task.showSolution(); finish(1, true); });
+}
+function autoApi(step, card){
+  const fb = h('div',{class:'feedback'}); card.append(fb);
+  if (S.done[step.id]) fbShow(fb,'good',`✓ Schon geschafft! ${starStr(S.stars[step.id]||0)}`);
+  return {
+    complete(n, msg){ if (S.done[step.id]) return; S.done[step.id]=true; S.stars[step.id]=n; save(); updateHeader(true); fbShow(fb,'good',`🎉 ${msg||'Geschafft!'} +${starStr(n)}`); stepCompleted(); },
+    onCleanup(f){ cleanups.push(f); }
+  };
+}
+
+// =========================================================
+//  ANSICHTEN
+// =========================================================
+function go(name){ view={name}; render(); }
+function openStation(id){ const st=STATIONS.find(s=>s.id===id); if(!st || !stationUnlocked(st)) return; let j=st.steps.findIndex(s=>!stepComplete(s)); if(j<0) j=0; view={name:'station', id, step:j}; render(); }
+function goStep(j){ view.step=j; render(); }
+
+function render(){
+  cleanups.forEach(f=>{ try{ f(); }catch(e){} }); cleanups=[]; refs=null;
+  document.body.classList.toggle('on-start', view.name==='start');
+  const app=$('#app'); app.innerHTML='';
+  if (view.name==='start') renderStart(app);
+  else if (view.name==='map') renderMap(app);
+  else renderStation(app);
+  updateHeader(false);
+  window.scrollTo(0,0);
+}
+function updateHeader(bump){
+  const doneCount = STATIONS.filter(stationDone).length;
+  $('#topbar .p-text').textContent = `${doneCount} von ${STATIONS.length} Stationen`;
+  $('#topbar .bar i').style.width = (doneCount/STATIONS.length*100)+'%';
+  $('#topbar .who-name').textContent = S.name;
+  const sc = $('#topbar .star-count'); sc.querySelector('b').textContent = totalStars();
+  if (bump){ sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
+}
+
+// ---- Startseite ----
+function renderStart(app){
+  const wrap = h('div',{class:'wrap start'});
+  let form;
+  if (S.name){
+    form = h('div',{class:'card start-card'},
+      h('h2',{},`Willkommen zurück, ${S.name}!`),
+      h('p',{class:'muted'},`Du hast schon ${totalStars()} ⭐ gesammelt und ${STATIONS.filter(stationDone).length} von ${STATIONS.length} Stationen geschafft.`),
+      h('div',{class:'start-btns'},
+        h('button',{class:'btn primary big', type:'button', onclick:()=>go('map')},'Weitermachen →'),
+        h('button',{class:'btn ghost', type:'button', onclick:()=>{ if(confirm('Wirklich neu starten? Der bisherige Fortschritt auf diesem Gerät wird gelöscht.')){ const t=S.teacher; S=fresh(); S.teacher=t; save(); render(); } }},'Neu starten (anderes Kind)')));
+  } else {
+    const nameIn = h('input',{class:'name-in', id:'nm', type:'text', maxlength:'24', placeholder:'Dein Vorname', autocomplete:'off'});
+    const err = h('div',{class:'name-err'});
+    const btn = h('button',{class:'btn primary big', type:'button'},'Los geht’s →');
+    btn.addEventListener('click',()=>{ const n=nameIn.value.trim(); if(!n){ err.textContent='Bitte schreibe zuerst deinen Vornamen.'; shakeEl(nameIn); nameIn.focus(); return; } const t=S.teacher; S=fresh(); S.teacher=t; S.name=n; save(); go('map'); });
+    nameIn.addEventListener('keydown',e=>{ if(e.key==='Enter') btn.click(); });
+    form = h('div',{class:'card start-card'}, h('label',{class:'name-label', for:'nm'},'Wie heißt du?'), nameIn, err, btn);
+    setTimeout(()=>nameIn.focus(),50);
+  }
+  wrap.append(
+    h('div',{class:'hero'},
+      h('div',{},
+        h('div',{class:'kicker'},'Medienunterricht · Klasse 4'),
+        h('h1',{class:'hero-title', html:'KI-<span>Werkstatt</span>'}),
+        h('p',{class:'hero-lead'},'Wie schreibt ein Chatbot seine Antworten? Und wie erkennt ein Computer eine Katze auf einem Foto? Heute findest du es heraus!'),
+        form),
+      h('div',{html:heroArt()})),
+    h('div',{class:'how'}, [['📖','Lesen','Lies die kurzen Infos.'],['✏️','Üben','Löse die Aufgaben und sammle Sterne.'],['🔓','Aufsteigen','Schaffe das Basiswissen – dann wird das Expertenwissen frei.'],['🏅','Urkunde','Hol dir am Ende deine Urkunde!']]
+      .map(([i,t,s],n)=>h('div',{class:'how-step'}, h('span',{class:'how-n'},n+1), h('span',{class:'how-i ei'},i), h('b',{},t), h('small',{},s)))),
+    h('div',{class:'foot'}, h('button',{class:'linkbtn', type:'button', onclick:teacherModal},'📋 Für Lehrkräfte')));
+  app.append(wrap);
+}
+
+// ---- Übersicht ----
+function stationCard(st, isNext){
+  const num = STATIONS.indexOf(st)+1, unlocked=stationUnlocked(st), done=stationDone(st), got=stationStars(st), max=stationMax(st);
+  const fmts = [...new Set(gradedSteps(st).map(s=>FORMAT[s.type][1]))];
+  const status = !unlocked ? '🔒 Noch gesperrt' : done ? `✓ Geschafft · ${got}/${max} ⭐` : (got ? `▶ Weitermachen · ${got}/${max} ⭐` : '▶ Los geht’s');
+  const b = h('button',{class:'st-card'+(done?' done':'')+(!unlocked?' locked':'')+(isNext?' next':''), type:'button', disabled:unlocked?null:true},
+    h('span',{class:'st-num'},num), h('span',{class:'st-emoji ei'},st.icon), h('span',{class:'st-title'},st.title),
+    h('span',{class:'st-meta'},`⏱ ca. ${st.min} Min.`), h('span',{class:'st-fmts'}, '📖 Lesen · '+fmts.join(' · ')), h('span',{class:'st-status'},status));
+  b.addEventListener('click',()=>openStation(st.id));
+  return b;
+}
+function renderMap(app){
+  if (!S.name){ go('start'); return; }
+  const wrap = h('div',{class:'wrap'});
+  const nextSt = STATIONS.find(s=>stationUnlocked(s) && !stationDone(s));
+  wrap.append(h('div',{class:'map-hero'},
+    h('h1',{},`Hallo ${S.name}! 👋`),
+    h('p',{}, levelDone('expert') ? 'Wow – du hast alle Stationen geschafft! Schau dir deine Urkunde an.' : levelDone('basis') ? 'Das Basiswissen hast du geschafft. Jetzt wartet das Expertenwissen auf dich!' : 'Arbeite dich Station für Station durch. Erst kommt das Basiswissen – danach wird das Expertenwissen freigeschaltet.')));
+  [['basis','Stufe 1','Basiswissen','für alle · ca. 25 Minuten'],['expert','Stufe 2','Expertenwissen','für KI-Profis · ca. 20 Minuten']].forEach(([lvl,s,t,sub])=>{
+    const locked = lvl==='expert' && !levelDone('basis') && !S.teacher;
+    const sec = h('section',{class:`level ${lvl}`},
+      h('div',{class:'level-head'}, h('span',{class:'level-pill '+lvl}, s), h('h2',{},t), h('span',{class:'level-sub'},sub)),
+      h('div',{class:'station-grid'}, STATIONS.filter(x=>x.level===lvl).map(st=>stationCard(st, st===nextSt))));
+    if (locked) sec.append(h('div',{class:'lock-note'},'🔒 Wird freigeschaltet, sobald du alle Stationen vom Basiswissen geschafft hast.'));
+    wrap.append(sec);
+  });
+  const canCert = levelDone('basis');
+  wrap.append(h('section',{class:'card cert-cta'},
+    h('div',{class:'cert-medal ei'},'🏅'),
+    h('div',{}, h('h3',{},'Deine Urkunde'), h('p',{}, canCert ? 'Schau dir deine Urkunde an und drucke sie aus!' : 'Schaffe zuerst das Basiswissen, dann bekommst du deine Urkunde.')),
+    h('button',{class:'btn', type:'button', disabled:canCert?null:true, onclick:()=>showCertificate()},'Urkunde ansehen')));
+  wrap.append(h('div',{class:'foot'},
+    h('button',{class:'linkbtn', type:'button', onclick:()=>go('start')},'↩ Zur Startseite'),
+    h('button',{class:'linkbtn', type:'button', onclick:teacherModal},'📋 Für Lehrkräfte')));
+  app.append(wrap);
+}
+
+// ---- Station ----
+function renderStation(app){
+  const st = STATIONS.find(s=>s.id===view.id); if (!st){ go('map'); return; }
+  const idx = Math.min(view.step, st.steps.length-1); const step = st.steps[idx];
+  const num = STATIONS.indexOf(st)+1, isLast = idx===st.steps.length-1;
+  const wrap = h('div',{class:'wrap station '+st.level});
+  const stepper = h('div',{class:'stepper'});
+  const card = h('section',{class:'card task-card'});
+  const prev = h('button',{class:'btn ghost', type:'button', disabled: idx===0?true:null},'← Zurück');
+  prev.addEventListener('click',()=>goStep(idx-1));
+  const next = h('button',{class:'btn primary next-btn', type:'button'}, isLast ? 'Station abschließen ✓' : 'Weiter →');
+  next.addEventListener('click',()=>{ if (isLast) finishStation(st); else goStep(idx+1); });
+  wrap.append(
+    h('div',{class:'st-top'}, h('button',{class:'btn ghost small', type:'button', onclick:()=>go('map')},'← Übersicht'), h('span',{class:'level-pill '+st.level}, st.level==='basis'?'Stufe 1 · Basiswissen':'Stufe 2 · Expertenwissen')),
+    h('div',{class:'st-head'}, h('div',{class:'st-icon ei'},st.icon), h('div',{}, h('div',{class:'st-kicker'},`Station ${num} · ca. ${st.min} Min.`), h('h1',{},st.title))),
+    stepper, card, h('div',{class:'st-nav'}, prev, next));
+  app.append(wrap);
+  const [fi, fl] = FORMAT[step.type];
+  card.append(h('div',{class:'fmt-tag'}, h('span',{class:'ei'},fi), ' ', fl));
+  card.append(h('h2',{class:'prompt', html: step.type==='info' ? step.title : step.prompt}));
+  if (HINTS[step.type]) card.append(h('p',{class:'hint'},'💡 '+HINTS[step.type]));
+  const body = h('div',{class:'task-body t-'+step.type}); card.append(body);
+  if (step.type==='info'){ renderInfo(step, body); if (!S.seen[step.id]){ S.seen[step.id]=true; save(); } }
+  else if (AUTO.has(step.type)){ const api=autoApi(step, card); TASKS[step.type](step, body, api); }
+  else { const api={onCleanup(f){ cleanups.push(f); }}; const task=TASKS[step.type](step, body, api); gradedFooter(step, card, task); }
+  refs = {stepper, next, st, idx};
+  refreshChrome();
+}
+function refreshChrome(){
+  if (!refs) return; const {stepper, next, st, idx} = refs;
+  stepper.innerHTML='';
+  st.steps.forEach((s,j)=>{
+    const [fi, fl] = FORMAT[s.type]; const done = stepComplete(s);
+    const b = h('button',{class:'step-pill'+(j===idx?' cur':'')+(done?' done':''), type:'button', disabled: stepReachable(st,j)?null:true, title: fl},
+      h('span',{class:'ei'}, done && j!==idx ? '✓' : fi), h('span',{}, fl.replace('Ankreuzen: ','')));
+    b.addEventListener('click',()=>goStep(j));
+    stepper.append(b);
+    if (j<st.steps.length-1) stepper.append(h('span',{class:'step-line'}));
+  });
+  next.disabled = !(S.teacher || stepComplete(st.steps[idx]));
+}
+function stepCompleted(){
+  refreshChrome();
+  const nb = refs && refs.next; if (!nb) return;
+  nb.classList.remove('pulse'); void nb.offsetWidth; nb.classList.add('pulse');
+}
+function finishStation(st){
+  const wasDone = stationDone(st);
+  go('map');
+  if (wasDone) toast(`✅ Station „${esc(st.title)}“ geschafft! ${stationStars(st)} von ${stationMax(st)} ⭐`);
+  setTimeout(celebrate, 400);
+}
+function celebrate(){
+  if (levelDone('basis') && !S.basisCelebrated){ S.basisCelebrated=true; save(); confetti(); basisModal(); }
+  else if (levelDone('expert') && !S.expertCelebrated){ S.expertCelebrated=true; save(); confetti(); showCertificate(); }
+}
+
+// ---- Modals ----
+function modal(content, opt={}){
+  const bg = h('div',{class:'modal-bg'}); const box = h('div',{class:'modal card'+(opt.wide?' wide':'')});
+  const x = h('button',{class:'modal-x', type:'button', 'aria-label':'Schließen'},'✕');
+  box.append(x, content); bg.append(box); $('#modal-root').append(bg);
+  const shut = ()=>{ bg.remove(); document.removeEventListener('keydown',esc_); if(opt.onClose) opt.onClose(); };
+  const esc_ = e=>{ if(e.key==='Escape') shut(); };
+  x.addEventListener('click',shut); bg.addEventListener('click',e=>{ if(e.target===bg) shut(); }); document.addEventListener('keydown',esc_);
+  return shut;
+}
+function basisModal(){
+  let shut;
+  const c = h('div',{class:'celebrate expert'},
+    h('div',{class:'big-emoji ei'},'🎉'),
+    h('h2',{},'Basiswissen geschafft!'),
+    h('p',{},`Klasse, ${S.name}! Du hast schon ${totalStars()} ⭐ gesammelt. Das Expertenwissen ist jetzt freigeschaltet.`),
+    h('div',{class:'modal-actions'},
+      h('button',{class:'btn primary', type:'button', onclick:()=>{ shut(); openStation('e1'); }},'Zum Expertenwissen →'),
+      h('button',{class:'btn ghost', type:'button', onclick:()=>{ shut(); showCertificate(); }},'🏅 Urkunde ansehen')));
+  shut = modal(c);
+}
+function showCertificate(){
+  const expert = levelDone('expert');
+  const date = new Date().toLocaleDateString('de-DE',{day:'numeric', month:'long', year:'numeric'});
+  const cert = h('div',{class:'cert'}, h('div',{class:'cert-in'},
+    h('div',{class:'cert-medal ei'}, expert?'🏆':'🏅'),
+    h('div',{class:'cert-kicker'},'Urkunde'),
+    h('div',{class:'cert-sub'},'KI-Werkstatt · Wie Chatbots und Bild-KIs lernen'),
+    h('div',{}, h('div',{class:'cert-name'}, S.name || '—')),
+    h('p',{class:'cert-text'}, expert
+      ? 'hat das Basiswissen und das Expertenwissen gemeistert und kann erklären, wie Chatbots Texte schreiben und wie Computer Bilder erkennen.'
+      : 'hat das Basiswissen geschafft und weiß jetzt, wie Chatbots Texte schreiben und wie Computer Bilder erkennen.'),
+    h('div',{class:'cert-badges'},
+      h('div',{class:'cbadge basis on'}, h('span',{class:'ei'},'🔵'),' Basiswissen ✓'),
+      h('div',{class:'cbadge expert'+(expert?' on':'')}, h('span',{class:'ei'},'🟣'), expert?' Expertenwissen ✓':' Expertenwissen')),
+    h('div',{class:'cert-stars'}, `⭐ ${totalStars()} von ${maxStars()} Sternen`),
+    h('p',{class:'cert-merke'}, 'Mein KI-Merksatz: ', h('b',{},'KI-Antworten immer prüfen – und Privates für mich behalten!')),
+    h('div',{class:'cert-foot'},
+      h('div',{class:'cf'}, h('span',{class:'val'}, date), h('span',{class:'line'}), h('small',{},'Datum')),
+      h('div',{class:'cf'}, h('span',{class:'val'}, ''), h('span',{class:'line'}), h('small',{},'Unterschrift')))));
+  let shut;
+  const actions = h('div',{class:'modal-actions no-print'},
+    h('button',{class:'btn primary', type:'button', onclick:()=>window.print()},'🖨️ Urkunde drucken'),
+    !expert && levelDone('basis') ? h('button',{class:'btn ghost', type:'button', onclick:()=>{ shut(); openStation(STATIONS.find(s=>s.level==='expert' && !stationDone(s)).id); }},'Weiter zum Expertenwissen →') : null);
+  document.body.classList.add('print-cert');
+  shut = modal(h('div',{}, cert, actions), {wide:true, onClose:()=>document.body.classList.remove('print-cert')});
+}
+function teacherModal(){
+  let shut;
+  const tgl = h('input',{type:'checkbox', id:'tm'}); tgl.checked = !!S.teacher;
+  tgl.addEventListener('change',()=>{ S.teacher=tgl.checked; save(); if (view.name!=='start') render(); });
+  const overview = h('div',{class:'st-overview'}, STATIONS.map((st,i)=>h('div',{}, h('b',{},`${i+1}. ${st.title}`), ` (${st.level==='basis'?'Basis':'Experte'}) – `, ['Lesen', ...new Set(gradedSteps(st).map(s=>FORMAT[s.type][1]))].join(', '))));
+  const content = h('div',{class:'teacher'},
+    h('h2',{},'📋 Für Lehrkräfte'),
+    h('p',{class:'muted'},'KI-Werkstatt · Medienunterricht Klasse 4 · 45 Minuten · Einzel- oder Partnerarbeit am PC'),
+    h('h3',{},'Lernziele'),
+    h('ul',{html:`<li>Die Kinder wissen, dass eine KI aus vielen Beispielen (<b>Trainingsdaten</b>) lernt und darin <b>Muster</b> sucht.</li>
+      <li>Sie können erklären, dass ein <b>Sprachmodell (LLM)</b> Wort für Wort das wahrscheinlichste nächste Wort vorhersagt.</li>
+      <li>Sie wissen, dass ein Computer Bilder als <b>Pixel bzw. Zahlen</b> verarbeitet.</li>
+      <li><i>Expertenstufe:</i> Sie erkennen, dass KI Fehler macht und „halluziniert“, dass Trainingsdaten vielfältig und richtig beschriftet sein müssen und dass persönliche Daten nicht in einen Chatbot gehören.</li>`}),
+    h('h3',{},'Ablaufvorschlag'),
+    h('table',{class:'plan', html:`<tr><th>Zeit</th><th>Phase</th></tr>
+      <tr><td>0–5 Min.</td><td><b>Einstieg im Plenum:</b> „Wo seid ihr schon einer KI begegnet?“ (Sprachassistent, Übersetzer, Handy-Entsperren …). Namen eingeben.</td></tr>
+      <tr><td>5–30 Min.</td><td><b>Stufe 1 – Basiswissen</b> (Stationen 1–5) in Einzel- oder Partnerarbeit.</td></tr>
+      <tr><td>30–40 Min.</td><td><b>Stufe 2 – Expertenwissen</b> (Stationen 6–9) für schnelle Kinder. Die anderen beenden in Ruhe das Basiswissen.</td></tr>
+      <tr><td>40–45 Min.</td><td><b>Abschluss im Plenum:</b> Lösungswort „PRÜFEN“ und Merksatz besprechen, Urkunden zeigen oder drucken.</td></tr>`}),
+    h('h3',{},'Stationen im Überblick'), overview,
+    h('h3',{},'Gut zu wissen'),
+    h('ul',{html:`<li><b>Differenzierung:</b> Stufe 1 ist für alle. Stufe 2 schaltet sich erst danach frei – nicht alle Kinder müssen sie schaffen.</li>
+      <li><b>Sterne:</b> 3 Sterne beim ersten Versuch, 2 beim zweiten, 1 danach. Nach zwei Fehlversuchen erscheint „Lösung zeigen“ (1 Stern). Experimente und das Suchsel geben 3 Sterne. Maximal ${maxStars()} Sterne.</li>
+      <li><b>Bedienung:</b> Alles funktioniert mit der Maus – Ziehen oder Anklicken.</li>
+      <li><b>Speichern:</b> Der Fortschritt bleibt nur in diesem Browser auf diesem Gerät. Es werden keine Daten verschickt. Für das nächste Kind auf der Startseite „Neu starten“ wählen.</li>
+      <li><b>Internet:</b> Die Datei läuft auch offline; nur die Schriftarten werden online geladen (sonst Ersatzschrift).</li>`}),
+    h('label',{class:'tm-row', for:'tm'}, tgl, h('span',{}, h('b',{},'Lehrkraft-Modus: '), 'alle Stationen freischalten, frei zwischen Schritten springen und „Lösung zeigen“ sofort anbieten – z. B. zum Vorführen am Beamer.')),
+    h('div',{class:'modal-actions'},
+      h('button',{class:'btn ghost', type:'button', onclick:()=>{ if(confirm('Gesamten Fortschritt auf diesem Gerät löschen?')){ S=fresh(); save(); shut(); go('start'); } }},'Fortschritt zurücksetzen'),
+      h('button',{class:'btn primary', type:'button', onclick:()=>shut()},'Schließen')));
+  shut = modal(content, {wide:true});
+}
+
+// ---- Toast & Konfetti ----
+function toast(html){ const t=h('div',{class:'toast', html}); document.body.append(t); setTimeout(()=>t.classList.add('out'),2800); setTimeout(()=>t.remove(),3300); }
+function confetti(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=$('#confetti'), ctx=cv.getContext('2d'); const W=cv.width=innerWidth, H=cv.height=innerHeight;
+  const cols=['#2F5BEA','#EF5B42','#FFC83D','#1F9D6B','#7A4FE0'];
+  const P=Array.from({length:150},()=>({x:Math.random()*W, y:-20-Math.random()*H*0.6, vx:(Math.random()-.5)*4, vy:2+Math.random()*4, s:7+Math.random()*8, r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now(); cv.style.display='block';
+  (function fr(t){ ctx.clearRect(0,0,W,H); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if (t-t0<3400) requestAnimationFrame(fr); else { ctx.clearRect(0,0,W,H); cv.style.display='none'; } })(t0);
+}
+
+// ---- Start ----
+$('#logoBtn').addEventListener('click',()=>{ if (S.name) go('map'); else go('start'); });
+render();
+</script>
+</body>
+</html>
